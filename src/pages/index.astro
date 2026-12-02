@@ -350,7 +350,7 @@ const jsonLd = {
 
   /* ---- Owner video in the rental analysis section ------------------- */
   .owner-video { margin-top: 26px; }
-  .owner-video-frame {
+  .owner-video :global(.owner-video-frame) {
     position: relative;
     display: block;
     width: 100%;
@@ -369,7 +369,7 @@ const jsonLd = {
     transition: transform .3s ease;
   }
   .owner-video-frame:hover img { transform: scale(1.02); }
-  .owner-video-frame iframe {
+  .owner-video :global(.owner-video-frame iframe) {
     position: absolute;
     inset: 0;
     width: 100%;
