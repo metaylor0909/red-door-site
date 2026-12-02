@@ -427,6 +427,12 @@ Judgment calls / open items carried forward from this build:
 
 ## Genuinely open — do these next
 
+- [x] **DONE 2026-12-02: Indiana license disclosure in the site-wide
+      footer** (requested 2026-11-20, Michael). `src/components/SiteFooter.astro`,
+      under the copyright line on every page: "Licensed in the State of
+      Indiana · Broker License #RB14031388". The same requirement is on the
+      reddoorindy.com rebuild (now its own project, `C:/Users/mtayl/reddoorindy-site`).
+
 **Decisions, 2026-10-20 (Michael):**
 - **Redirects** (all in `public/_redirects`):
   - `/tenants` -> Homes for Rent.
