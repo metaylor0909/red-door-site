@@ -1,0 +1,133 @@
+---
+// Owner testimonial video (Ron, Dec 2026) for the "What Could Your
+// [City] Rental Earn?" section, in place of its three numbered points,
+// beside the rental-analysis form. Used on the homepage,
+// indianapolis-property-management and every [city]-property-management
+// page. Same click-to-play pattern as the Landlord Library cards:
+// nothing loads from YouTube until it's pressed. It has its own data
+// attribute, so LandlordLibrary's script (which binds every
+// [data-inline-video]) doesn't pick it up too.
+---
+<div class="owner-video">
+  <button
+    class="owner-video-frame"
+    type="button"
+    data-owner-video="z8N0yw-mtAQ"
+    aria-label="Play video: Ron, a Red Door rental owner, on working with Red Door (40 seconds)"
+  >
+    <img
+      src="/images/owner-video/ron-owner-video-1280.webp"
+      srcset="/images/owner-video/ron-owner-video-720.webp 720w, /images/owner-video/ron-owner-video-1280.webp 1280w"
+      sizes="(max-width: 980px) 100vw, 520px"
+      width="1280"
+      height="720"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="owner-video-play" aria-hidden="true"></span>
+    <span class="owner-video-time" aria-hidden="true">0:40</span>
+  </button>
+  <div class="owner-video-caption">
+    <strong>Hear from Ron, a Red Door owner</strong>
+    <span>His experience with Red Door, in his own words. 40 seconds.</span>
+  </div>
+</div>
+
+<style>
+  .owner-video { margin-top: 26px; }
+  .owner-video :global(.owner-video-frame) {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+    background: #1b1b1e;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-strong);
+  }
+  .owner-video-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+  }
+  .owner-video-frame:hover img { transform: scale(1.02); }
+  .owner-video :global(.owner-video-frame iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  /* The thumbnail has the quote on the left and Ron right of centre, so
+     the button sits on his shirt, clear of his face and the quote. */
+  .owner-video-play {
+    position: absolute;
+    left: 65.5%;
+    top: 72%;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    display: grid;
+    place-items: center;
+    background: var(--brand-mid);
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    transition: background .18s ease, transform .18s ease;
+  }
+  .owner-video-play::before {
+    content: "";
+    margin-left: 6px;
+    border-style: solid;
+    border-width: 13px 0 13px 22px;
+    border-color: transparent transparent transparent var(--white);
+  }
+  .owner-video-frame:hover .owner-video-play { background: var(--brand); transform: scale(1.06); }
+  .owner-video-time {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 3px 8px;
+    color: var(--white);
+    background: rgba(0, 0, 0, .72);
+    border-radius: 4px;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .owner-video-caption {
+    margin-top: 16px;
+    padding-left: 16px;
+    border-left: 3px solid var(--brand-mid);
+  }
+  .owner-video-caption strong { display: block; color: var(--ink); font-size: 1.02rem; }
+  .owner-video-caption span { color: var(--muted); font-size: .92rem; }
+  @media (max-width: 560px) {
+    .owner-video-play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    .owner-video-play::before { margin-left: 5px; border-width: 10px 0 10px 17px; }
+  }
+</style>
+
+<script>
+  // Swap the thumbnail for the YouTube player in place, like the
+  // Landlord Library cards. The button keeps its 16:9 box, so the page
+  // doesn't jump.
+  document.querySelectorAll<HTMLButtonElement>('[data-owner-video]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${button.dataset.ownerVideo}?autoplay=1&playsinline=1&rel=0`;
+      frame.title = 'Ron, a Red Door rental owner, on working with Red Door';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allowFullscreen = true;
+      const player = document.createElement('div');
+      player.className = 'owner-video-frame';
+      player.appendChild(frame);
+      button.replaceWith(player);
+      frame.focus();
+    });
+  });
+</script>

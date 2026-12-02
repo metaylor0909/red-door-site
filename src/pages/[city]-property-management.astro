@@ -52,6 +52,7 @@ import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import AreasServedGrid from '../components/AreasServedGrid.astro';
 import LandlordLibrary from '../components/LandlordLibrary.astro';
 import RentalAnalysisForm from '../components/RentalAnalysisForm.astro';
+import OwnerVideo from '../components/OwnerVideo.astro';
 import { loadMarketSnapshot } from '../lib/property-management/market-snapshot';
 import { CITIES, type CityEntry } from '../lib/property-management/cities';
 import CityInterlinkPanel from '../components/CityInterlinkPanel.astro';
@@ -305,11 +306,8 @@ const jsonLd = {
         <div class="section-kicker">Free Rental Analysis</div>
         <h2>What Could Your {name} Rental Earn?</h2>
         <p class="lead">Get a professional rental analysis backed by local market activity, comparable homes, current competition, and Red Door's experience managing rentals in {name} and across Central Indiana.</p>
-        <ul class="benefit-list">
-          <li><span>1</span>Understand your property's current rental value.</li>
-          <li><span>2</span>Identify improvements that may strengthen rent and tenant appeal.</li>
-          <li><span>3</span>See whether Red Door's management approach fits your goals.</li>
-        </ul>
+
+        <OwnerVideo />
       </div>
 
       <RentalAnalysisForm />
