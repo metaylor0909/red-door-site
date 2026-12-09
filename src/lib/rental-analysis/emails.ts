@@ -162,3 +162,154 @@ Comments: Rental analysis request for ${params.propertyAddress}. ${estimateLine}
     text,
   };
 }
+
+// Return-visit alert to Chris Knight (decision #5's BD alert), sent by
+// the site itself through Resend since 2026-12-09. Before that, the
+// Zapier BD-alert Zap's "Email by Zapier" step sent it, and it only had
+// the owner's email, the address and the link to go on, so Chris
+// couldn't tell who had come back. The Zap's LeadSimple note step still
+// runs from the same webhook (view-tracking.ts).
+//
+// No deep link to the LeadSimple lead: leads are created by inbound
+// email (buildLeadSimpleEmail above), so the site never learns the
+// lead's ID. The email names the owner's email address to search by.
+const ALERT_SENDER = '"Red Door Website" <reports@mail.rdpmindy.com>';
+const ALERT_RECIPIENT = 'cknight@rdpmindy.com';
+const ALERT_TIME_ZONE = 'America/Indiana/Indianapolis';
+
+export interface ReturnVisitAlertParams {
+  firstName: string | null;
+  lastName: string | null;
+  ownerEmail: string;
+  ownerPhone: string | null;
+  preferredContactMethod: string | null;
+  propertyAddress: string;
+  propertyCity: string;
+  propertyState: string;
+  propertyZip: string;
+  /** rental_analyses.created_at (ISO). */
+  createdAt: string;
+  /** This visit (ISO). */
+  visitAt: string;
+  /** Distinct visits including this one and the owner's first look. */
+  distinctVisitCount: number;
+  /** Link that opens the report without counting as an owner visit. */
+  staffReportUrl: string;
+}
+
+function formatIndyDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    timeZone: ALERT_TIME_ZONE,
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function formatIndyDateTime(iso: string): string {
+  const time = new Date(iso).toLocaleTimeString('en-US', {
+    timeZone: ALERT_TIME_ZONE,
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+  return `${formatIndyDate(iso)}, ${time}`;
+}
+
+export function buildReturnVisitAlertEmail(params: ReturnVisitAlertParams): {
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const name = [params.firstName, params.lastName].map((part) => part?.trim()).filter(Boolean).join(' ') || null;
+  // Older rows and the rare blank name fall back to the email address.
+  const who = name ?? params.ownerEmail;
+  const phone = params.ownerPhone?.trim() || null;
+  const fullAddress = `${params.propertyAddress}, ${params.propertyCity}, ${params.propertyState} ${params.propertyZip}`;
+  const returns = Math.max(params.distinctVisitCount - 1, 1);
+  const returnsLine = `${returns} ${returns === 1 ? 'time' : 'times'} (${params.distinctVisitCount} visits in all, counting the first time they opened it)`;
+  const created = formatIndyDate(params.createdAt);
+  const visit = formatIndyDateTime(params.visitAt);
+  const contactPref = params.preferredContactMethod?.trim() || null;
+
+  const subject = `${who} came back to their rental analysis: ${params.propertyAddress}, ${params.propertyCity}`;
+
+  const rows: [string, string][] = [
+    ['Name', name ? escapeHtml(name) : 'Not given'],
+    ['Email', `<a href="mailto:${escapeHtml(params.ownerEmail)}" style="color:#8b0e04;">${escapeHtml(params.ownerEmail)}</a>`],
+    ['Phone', phone ? `<a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ''))}" style="color:#8b0e04;">${escapeHtml(phone)}</a>` : 'Not given'],
+    ...(contactPref ? ([['Prefers', escapeHtml(contactPref)]] as [string, string][]) : []),
+    ['Property', escapeHtml(fullAddress)],
+    ['Analysis created', escapeHtml(created)],
+    ['This visit', escapeHtml(visit)],
+    ['Times returned', escapeHtml(returnsLine)],
+  ];
+
+  const rowsHtml = rows
+    .map(
+      ([label, value]) => `<tr>
+                <td style="padding:8px 16px 8px 0;color:#717073;font-size:14px;white-space:nowrap;vertical-align:top;">${label}</td>
+                <td style="padding:8px 0;color:#171717;font-size:15px;">${value}</td>
+              </tr>`
+    )
+    .join('\n              ');
+
+  const html = `<!DOCTYPE html>
+<html>
+  <body style="margin:0;padding:0;background:#f5f5f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#171717;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f6;padding:24px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:8px;border-top:4px solid #8b0e04;">
+            <tr>
+              <td style="padding:28px 32px 8px;">
+                <p style="margin:0 0 6px;color:#bc1719;font-size:13px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;">Rental analysis return visit</p>
+                <h1 style="margin:0 0 4px;font-size:22px;line-height:1.3;">${escapeHtml(who)} came back</h1>
+                <p style="margin:0;color:#717073;font-size:15px;">${escapeHtml(fullAddress)}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 8px;">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+              ${rowsHtml}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px 8px;">
+                <a href="${escapeHtml(params.staffReportUrl)}" style="display:inline-block;padding:12px 22px;background:#8b0e04;color:#ffffff;border-radius:8px;font-weight:bold;font-size:15px;text-decoration:none;">Open their rental analysis</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 28px;color:#717073;font-size:13px;line-height:1.5;">
+                Opening the analysis from this email doesn't count as one of their visits.
+                In LeadSimple, search for ${escapeHtml(params.ownerEmail)} to find their lead; a note about this visit is added there too.
+                Only one of these emails is sent per 24 hours for each analysis, so the count can go up by more than one between emails.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = `${who} came back to their rental analysis.
+
+Name: ${name ?? 'Not given'}
+Email: ${params.ownerEmail}
+Phone: ${phone ?? 'Not given'}${contactPref ? `\nPrefers: ${contactPref}` : ''}
+Property: ${fullAddress}
+Analysis created: ${created}
+This visit: ${visit}
+Times returned: ${returnsLine}
+
+Open their rental analysis: ${params.staffReportUrl}
+
+Opening the analysis from this link doesn't count as one of their visits. In LeadSimple, search for ${params.ownerEmail} to find their lead; a note about this visit is added there too. Only one of these emails is sent per 24 hours for each analysis, so the count can go up by more than one between emails.`;
+
+  return { from: ALERT_SENDER, to: ALERT_RECIPIENT, subject, html, text };
+}

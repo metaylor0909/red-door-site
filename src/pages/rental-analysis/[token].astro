@@ -83,6 +83,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TrendChartCard from '../../components/rental-analysis/TrendChartCard.astro';
 import { haversineMiles } from '../../lib/rental-analysis/geo';
 import { computeViewTrackingUpdate, fireBdAlertWebhook, type RentalAnalysisRow } from '../../lib/rental-analysis/view-tracking';
+import { sendEmail } from '../../lib/rental-analysis/resend-client';
+import { buildReturnVisitAlertEmail } from '../../lib/rental-analysis/emails';
 import { fetchAvailableUnits, type AvailableUnit } from '../../lib/rental-analysis/listings-client';
 import { selectCrossSellUnits } from '../../lib/rental-analysis/cross-sell';
 import { citySlug } from '../../lib/listings/rentengine';
@@ -163,6 +165,10 @@ const { token } = Astro.params;
 
 interface DbRow extends RentalAnalysisRow {
   created_at: string;
+  owner_first_name: string | null;
+  owner_last_name: string | null;
+  owner_phone: string | null;
+  preferred_contact_method: string | null;
   property_address: string;
   property_city: string;
   property_state: string;
@@ -221,9 +227,15 @@ const reportUrl = `https://www.reddoorrents.com/rental-analysis/${token}`;
 // can't fire the return-visit alert to Chris.
 const isPrint = Astro.url.searchParams.get('print') === '1';
 
+// ?from=alert is the link in Chris's return-visit email. Like print, it
+// doesn't count as an owner visit, so Chris opening the report doesn't
+// add to the "times returned" count or set off another alert.
+const isStaffView = Astro.url.searchParams.get('from') === 'alert';
+
 // View tracking + decision #5's return-visit BD alert.
-if (!isPrint) {
-const update = computeViewTrackingUpdate(row, new Date());
+if (!isPrint && !isStaffView) {
+const now = new Date();
+const update = computeViewTrackingUpdate(row, now);
 await db
   .prepare(
     'UPDATE rental_analyses SET distinct_visit_count = ?, last_view_at = ?, last_bd_alert_fired_at = ? WHERE token = ?'
@@ -232,7 +244,11 @@ await db
   .run();
 
 if (update.shouldFireAlert) {
-  const webhookUrl = (env as unknown as Record<string, unknown>).ZAPIER_BD_ALERT_WEBHOOK_URL;
+  const envRecord = env as unknown as Record<string, unknown>;
+
+  // The LeadSimple note (Zapier). The Zap's own "Email by Zapier" step is
+  // retired: the email to Chris is sent below instead.
+  const webhookUrl = envRecord.ZAPIER_BD_ALERT_WEBHOOK_URL;
   if (typeof webhookUrl === 'string' && webhookUrl.length > 0) {
     await fireBdAlertWebhook(webhookUrl, {
       ownerEmail: row.owner_email,
@@ -243,8 +259,43 @@ if (update.shouldFireAlert) {
   } else {
     console.warn('[rental-analysis/token] ZAPIER_BD_ALERT_WEBHOOK_URL not configured — BD alert skipped.');
   }
+
+  // The email to Chris, with who came back and a one-click link. Only
+  // from the live site, so a report opened twice during local testing
+  // doesn't email him.
+  const resendKey = envRecord.RESEND_API_KEY;
+  const isLiveSite = /(^|\.)reddoorrents\.com$/.test(Astro.url.hostname);
+  if (!isLiveSite) {
+    console.warn(`[rental-analysis/token] Not the live site (${Astro.url.hostname}) — return-visit email to Chris skipped.`);
+  } else if (typeof resendKey === 'string' && resendKey.length > 0) {
+    try {
+      await sendEmail(
+        buildReturnVisitAlertEmail({
+          firstName: row.owner_first_name,
+          lastName: row.owner_last_name,
+          ownerEmail: row.owner_email,
+          ownerPhone: row.owner_phone,
+          preferredContactMethod: row.preferred_contact_method,
+          propertyAddress: row.property_address,
+          propertyCity: row.property_city,
+          propertyState: row.property_state,
+          propertyZip: row.property_zip,
+          createdAt: row.created_at,
+          visitAt: now.toISOString(),
+          distinctVisitCount: update.distinctVisitCount,
+          staffReportUrl: `${reportUrl}?from=alert`,
+        }),
+        resendKey
+      );
+    } catch (err) {
+      // A failed alert shouldn't break the report for the owner.
+      console.error('[rental-analysis/token] Return-visit email to Chris failed:', err);
+    }
+  } else {
+    console.warn('[rental-analysis/token] RESEND_API_KEY not configured — return-visit email to Chris skipped.');
+  }
 }
-} // end if (!isPrint)
+} // end if (!isPrint && !isStaffView)
 
 // "From Red Door" post carousel — real Sanity query, most-recent-4 from
 // the Market Reports / Landlord Tips categories (decision #5). Queried

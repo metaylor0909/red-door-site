@@ -63,9 +63,11 @@ export function computeViewTrackingUpdate(row: RentalAnalysisRow, now: Date): Vi
 }
 
 /**
- * Fires decision #6's Zapier webhook (LeadSimple note + email to Chris
- * Knight, both configured on the Zap itself — this just POSTs the
- * payload). Swallows/logs errors rather than throwing, since a failed
+ * Fires decision #6's Zapier webhook (the LeadSimple note, configured on
+ * the Zap itself — this just POSTs the payload). The Zap's "Email by
+ * Zapier" step to Chris Knight is retired as of 2026-12-09: the report
+ * page sends that email itself (emails.ts, buildReturnVisitAlertEmail),
+ * with the owner's name, phone, dates and visit count. Swallows/logs errors rather than throwing, since a failed
  * alert shouldn't break the report page for the visitor.
  */
 export async function fireBdAlertWebhook(
