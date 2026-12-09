@@ -348,8 +348,12 @@ const pageDescription =
           const fieldErrors: Record<string, string> = data.fieldErrors ?? {};
           const names = Object.keys(fieldErrors);
           names.forEach((name) => form.querySelector(`[name="${name}"]`)?.setAttribute('aria-invalid', 'true'));
-          error.textContent = names.length ? fieldErrors[names[0]] : data.error || 'Something went wrong. Please try again.';
-          (form.querySelector<HTMLElement>(`[name="${names[0]}"]`) ?? null)?.focus();
+          // Report and focus the first problem in form order.
+          const first = Array.from(form.elements).find(
+            (el): el is HTMLInputElement => names.includes((el as HTMLInputElement).name)
+          );
+          error.textContent = first ? fieldErrors[first.name] : data.error || 'Something went wrong. Please try again.';
+          first?.focus();
         } catch {
           error.textContent = 'Something went wrong. Please check your connection and try again.';
         } finally {
