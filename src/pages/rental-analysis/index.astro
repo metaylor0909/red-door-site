@@ -42,8 +42,15 @@
 // see that component's own header comment for the full reasoning. This
 // page keeps its own distinct hero copy (h1/lead/benefit-list below);
 // only the form itself moved.
+//
+// Ron's owner video (Dec 2026) sits under the hero copy, beside the form.
+// It's the shared OwnerVideo component, the same one the homepage and
+// property-management pages use, so an edit there updates all of them.
+// Unlike those pages it doesn't replace the benefit list: here the list
+// says what the analysis contains, which is this page's job.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RentalAnalysisForm from '../../components/RentalAnalysisForm.astro';
+import OwnerVideo from '../../components/OwnerVideo.astro';
 ---
 
 <BaseLayout
@@ -66,6 +73,8 @@ import RentalAnalysisForm from '../../components/RentalAnalysisForm.astro';
           <li><span>3</span>Practical recommendations from a local expert</li>
         </ul>
         <p class="lead-note">No obligation and no generic national estimate. Your information is used to prepare your analysis and follow up about the property.</p>
+
+        <OwnerVideo />
       </div>
 
       <RentalAnalysisForm />
