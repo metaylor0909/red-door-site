@@ -1,0 +1,78 @@
+---
+// /agent-referrals/thank-you — where /agent-referrals redirects after a
+// successful submission, so GA4 can count it as a conversion (same
+// reasoning as /contact-thank-you). noindex: reached only by form redirect.
+//
+// The submit endpoint adds ?type=referral | analysis | analysis-pending,
+// and &report=<token> when an analysis ran. The page is static, so a small
+// script swaps in the matching message and the report link.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Thanks for the Referral | Red Door Property Management';
+const pageDescription = 'Your referral has been sent to Red Door Property Management.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} path="/agent-referrals/thank-you">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, nofollow" />
+  </Fragment>
+
+  <section class="page-hero">
+    <div class="container">
+      <span class="section-kicker" data-kicker>Referral Sent</span>
+      <h1 data-heading>Thanks for the Referral</h1>
+      <p class="lead" data-message="referral">
+        Chris Knight will reach out to your client by phone or email shortly, and let you know once you&rsquo;ve
+        connected. We&rsquo;ve emailed you a confirmation.
+      </p>
+      <p class="lead" data-message="analysis" hidden>
+        Your rental analysis is ready, and we&rsquo;ve emailed you a copy. We won&rsquo;t contact the owner.
+      </p>
+      <p class="lead" data-message="analysis-pending" hidden>
+        We couldn&rsquo;t run the analysis automatically just now, so Chris Knight will prepare it and email it to you.
+        We won&rsquo;t contact the owner.
+      </p>
+      <div class="btn-row" data-report-row style="display:none">
+        <a class="btn btn-primary" href="/rental-analysis" data-report-link>View the Rental Analysis</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="criteria-content">
+      <div class="criteria-cta reveal">
+        <h2>Your Client Stays Your Client</h2>
+        <p>We manage the rental. When your client is ready to sell or buy, we send them back to you.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/agent-referrals">Send Another Referral</a>
+          <a class="btn btn-secondary" href="tel:3176601626">Call 317.660.1626</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var type = params.get('type');
+      if (type === 'analysis' || type === 'analysis-pending') {
+        document.querySelectorAll('[data-message]').forEach(function (el) {
+          el.hidden = el.getAttribute('data-message') !== type;
+        });
+        document.querySelector('[data-kicker]').textContent = 'Request Received';
+        document.querySelector('[data-heading]').textContent =
+          type === 'analysis' ? 'Your Rental Analysis Is Ready' : 'Thanks for Your Request';
+      }
+      var report = params.get('report');
+      if (type === 'analysis' && report && /^[0-9a-f-]{36}$/i.test(report)) {
+        document.querySelector('[data-report-link]').href = '/rental-analysis/' + report;
+        document.querySelector('[data-report-row]').style.display = '';
+      }
+      // Reached only by a real submit, so loading the page is the
+      // conversion (see /contact-thank-you).
+      if (typeof gtag === 'function') {
+        gtag('event', 'agent_referral_submit', { referral_type: type || 'referral' });
+      }
+    })();
+  </script>
+</BaseLayout>
