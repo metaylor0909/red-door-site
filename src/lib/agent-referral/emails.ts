@@ -157,8 +157,13 @@ export function buildStaffNotificationEmail(
   };
 }
 
-/** The lead in LeadSimple. The owner is the lead on a referral; on an
- * analysis-only request no owner is contacted, so the agent is. Null when
+/** The lead in LeadSimple, per Chris's spec (Dec 11): the agent is the
+ * primary contact on analysis-only requests, and the owner only when the
+ * agent confirmed the owner agreed to be contacted. Comments start with
+ * the submission type and consent status; owner referrals also carry the
+ * referring agent's details there. Analysis-only requests leave out any
+ * owner details the agent added, since that owner hasn't agreed to be
+ * contacted (they're still in Chris's notification and in D1). Null when
  * the source address isn't set up yet. */
 export function buildLeadSimpleReferralEmail(
   r: AgentReferral,
@@ -166,14 +171,21 @@ export function buildLeadSimpleReferralEmail(
 ): { from: string; to: string; subject: string; text: string } | null {
   if (!LEADSIMPLE_AGENT_REFERRAL_ADDRESS) return null;
   const agentName = fullName(r.agentFirstName, r.agentLastName);
-  const agentLine = `Referred by ${agentName} (${r.agentBrokerage}), ${r.agentEmail}, ${r.agentPhone}.`;
-  const lead = r.analysisOnly
-    ? { name: agentName, email: r.agentEmail, phone: r.agentPhone }
-    : { name: fullName(r.ownerFirstName, r.ownerLastName), email: r.ownerEmail ?? '', phone: r.ownerPhone ?? '' };
+  const ownerIsLead = !r.analysisOnly && r.ownerPermission;
+  const lead = ownerIsLead
+    ? { name: fullName(r.ownerFirstName, r.ownerLastName), email: r.ownerEmail ?? '', phone: r.ownerPhone ?? '' }
+    : { name: agentName, email: r.agentEmail, phone: r.agentPhone };
   const comments = [
     r.analysisOnly
-      ? `AGENT ANALYSIS ONLY - do not contact the owner. ${agentLine}`
-      : `${agentLine} Agent confirmed the owner agreed to a call or email (no texts until the owner agrees directly).`,
+      ? 'Submission type: Agent analysis only. Do not contact the owner.'
+      : 'Submission type: Owner referral.',
+    ownerIsLead
+      ? 'Owner consent: agent confirmed the owner agreed to a call or email. No texts until the owner agrees directly.'
+      : 'Owner consent: none. The owner has not agreed to be contacted.',
+    'Agent consent: agreed to be contacted by phone, email or text.',
+    ownerIsLead
+      ? `Referring agent: ${agentName}, ${r.agentBrokerage}, ${r.agentEmail}, ${r.agentPhone}.`
+      : `Brokerage: ${r.agentBrokerage}.`,
     analysis ? `Estimated rent: ${estimateText(analysis)}. Full report: ${analysis.reportUrl}` : '',
     r.notes ? `Notes: ${r.notes}` : '',
     r.utmCampaign ? `Campaign: ${r.utmCampaign}.` : '',
