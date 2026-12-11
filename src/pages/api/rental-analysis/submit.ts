@@ -23,15 +23,9 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { CONTACT_CONSENT_TEXT, validateIntake } from '../../../lib/rental-analysis/validation';
 import { verifyTurnstileToken } from '../../../lib/rental-analysis/turnstile';
-import { geocodeAddress } from '../../../lib/rental-analysis/geocode';
-import { fetchComps } from '../../../lib/rental-analysis/rentengine-client';
-import { fetchRentCastComps } from '../../../lib/rental-analysis/rentcast-comps-client';
-import { mergeCompPools } from '../../../lib/rental-analysis/comp-selection';
-import { analyze } from '../../../lib/rental-analysis/analyze';
+import { computeRentalAnalysis, snapshotJson } from '../../../lib/rental-analysis/compute';
 import { sendEmail } from '../../../lib/rental-analysis/resend-client';
 import { buildOwnerEmail, buildLeadSimpleEmail } from '../../../lib/rental-analysis/emails';
-import { requireEnvString } from '../../../lib/rental-analysis/env';
-import type { SubjectProperty } from '../../../lib/rental-analysis/types';
 
 export const prerender = false;
 
@@ -97,119 +91,31 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const intake = validation.value;
 
-  // Step 2: geocode the address.
-  let mapboxToken: string;
-  try {
-    mapboxToken = requireEnvString(envRecord, 'MAPBOX_TOKEN');
-  } catch (err) {
-    console.error(err);
-    return jsonError(500, 'Rental analysis is temporarily unavailable. Please try again later.');
-  }
-
-  let geocoded;
-  try {
-    // Street/city/zip are now three separate fields (2026-09-22 intake
-    // redesign) instead of one freeform address + optional unit field —
-    // joined back into a single query string purely for Mapbox, which
-    // still returns the canonical geocoded city/state/zip used below
-    // (not the raw user-typed city/zip, which only exist to disambiguate
-    // the geocode search and aren't stored separately).
-    geocoded = await geocodeAddress(
-      [intake.propertyStreet, intake.propertyCityInput, intake.propertyZipInput].filter(Boolean).join(', '),
-      mapboxToken
-    );
-  } catch (err) {
-    console.error(err);
-    return jsonError(502, 'Could not verify that address right now. Please try again shortly.');
-  }
-  if (!geocoded) {
-    return jsonError(422, 'Could not locate that address.', { property_street: 'Double-check the address and try again.' });
-  }
-
-  const subject: SubjectProperty = {
-    address: intake.propertyStreet,
-    unit_number: null,
-    city: geocoded.city,
-    state: geocoded.state,
-    zip: geocoded.zip,
-    latitude: geocoded.latitude,
-    longitude: geocoded.longitude,
-    beds: intake.propertyBeds,
-    baths: intake.propertyBaths,
-    sqft: intake.propertySqft,
-    property_type: intake.propertyType,
-    furnished: false,
-    // Condo and multi-family read as "part of a complex" for decision
-    // #1's same-building-first path; determineIsMultiUnit also checks
-    // the fetched pool itself for co-located units, so this is a
-    // starting signal, not the only one. Townhome/duplex/single-family/
-    // other default to false — a townhome or duplex isn't reliably
-    // "one of many similar units at this address" the way a condo or
-    // multi-family property is.
-    in_apartment_complex: intake.propertyType === 'condo' || intake.propertyType === 'multi-family',
-  };
-
-  // Step 4-7: fetch comps (one RentEngine call) and run the cascade.
-  let rentEngineKey: string;
-  try {
-    rentEngineKey = requireEnvString(envRecord, 'RENTENGINE_RENTAL_ANALYSIS_KEY');
-  } catch (err) {
-    console.error(err);
-    return jsonError(500, 'Rental analysis is temporarily unavailable. Please try again later.');
-  }
-  const accountId = envRecord.RENTENGINE_ACCOUNT_ID;
-
-  let comps;
-  try {
-    comps = await fetchComps(subject.latitude, subject.longitude, {
-      apiKey: rentEngineKey,
-      accountId: typeof accountId === 'string' ? accountId : undefined,
-    });
-  } catch (err) {
-    console.error(err);
-    return jsonError(502, 'Could not pull comparable properties right now. Please try again shortly.');
-  }
-
-  // Second comp source, added 2026-09-22 — RentEngine's own pool landed
-  // too thin on real submissions (1-4 usable comps) even after this
-  // tool's property-type/status bugs were fixed; a real side-by-side
-  // pull confirmed RentCast's /avm/rent/long-term returns 20+ tightly-
-  // matched comps for the same addresses. Merged in (deduped by street
-  // address, RentEngine wins collisions) BEFORE the cascade runs, so
-  // comp-selection.ts's existing radius/date/beds/property-type filters
-  // apply to the combined pool uniformly — see mergeCompPools() and
-  // rentcast-comps-client.ts's own header for the full reasoning,
-  // including why RentCast's 'Inactive' comps are NOT treated as
-  // confirmed leases. Graceful skip if the key isn't configured or the
-  // call fails — RentEngine alone is still enough to run the estimate,
-  // same degrade-gracefully pattern as every other optional integration
-  // here.
-  const rentCastKey = envRecord.RENTCAST_API_KEY;
-  if (typeof rentCastKey === 'string' && rentCastKey.length > 0) {
-    const rentCastComps = await fetchRentCastComps(subject, { apiKey: rentCastKey });
-    comps = mergeCompPools(comps, rentCastComps);
-  } else {
-    console.warn('[rental-analysis/submit] RENTCAST_API_KEY not configured — RentCast comp blend skipped.');
-  }
-
   const db = env.DB;
   if (!db) {
     console.error('[rental-analysis/submit] D1 binding "DB" is not configured.');
     return jsonError(500, 'Rental analysis is temporarily unavailable. Please try again later.');
   }
 
-  // Step 8: decision #10's bedroom adjustment — shares RentCast's account/
-  // key with the (separate, not-yet-built) homes-for-rent project per
-  // Michael's call. Graceful skip if not configured: the estimate still
-  // works, ±1-bed comps just enter the median unadjusted, same as before
-  // this tier existed.
-  const bedroomAdjustmentContext =
-    typeof rentCastKey === 'string' && rentCastKey.length > 0 ? { db, rentCastApiKey: rentCastKey } : undefined;
-  if (!bedroomAdjustmentContext) {
-    console.warn('[rental-analysis/submit] RENTCAST_API_KEY not configured — bedroom adjustment skipped.');
-  }
-
-  const result = await analyze(comps, subject, bedroomAdjustmentContext);
+  // Steps 2 and 4-8: geocode, pull and blend comps, run the estimate.
+  // Shared with the agent referral form's analysis-only option — see
+  // compute.ts.
+  const outcome = await computeRentalAnalysis(
+    {
+      street: intake.propertyStreet,
+      cityInput: intake.propertyCityInput,
+      zipInput: intake.propertyZipInput,
+      beds: intake.propertyBeds,
+      baths: intake.propertyBaths,
+      sqft: intake.propertySqft,
+      propertyType: intake.propertyType,
+    },
+    envRecord,
+    db,
+    'rental-analysis/submit'
+  );
+  if (!outcome.ok) return jsonError(outcome.status, outcome.message, outcome.fieldErrors);
+  const { subject, result } = outcome;
 
   // Step 11: store the snapshot. (Step 9's old market-context panels —
   // supply/demand ratio and time-to-lease, both derived from RentEngine's
@@ -221,14 +127,6 @@ export const POST: APIRoute = async ({ request }) => {
   // view like the rest of the RentCast city sections, not snapshotted.)
   const token = crypto.randomUUID();
   const now = new Date().toISOString();
-  const snapshot = {
-    comps: result.comps,
-    estimatedRent: result.estimatedRent,
-    rangeLow: result.rangeLow,
-    rangeHigh: result.rangeHigh,
-    confidence: result.confidence,
-    isMultiUnitPath: result.isMultiUnitPath,
-  };
 
   await db
     .prepare(
@@ -264,7 +162,7 @@ export const POST: APIRoute = async ({ request }) => {
       intake.propertyStatus,
       intake.desiredTimeline,
       intake.currentRent,
-      JSON.stringify(snapshot),
+      snapshotJson(result),
       // contact_consent = 1 (validateIntake rejects the form without it)
       CONTACT_CONSENT_TEXT
     )

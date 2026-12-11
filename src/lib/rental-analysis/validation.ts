@@ -52,15 +52,25 @@ export type ValidationResult =
   | { valid: true; value: RentalAnalysisIntake }
   | { valid: false; errors: Record<string, string> };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function readString(raw: Record<string, string>, key: string): string {
+export function readString(raw: Record<string, string>, key: string): string {
   return (raw[key] ?? '').trim();
 }
 
-export function validateIntake(raw: Record<string, string>): ValidationResult {
-  const errors: Record<string, string> = {};
+export interface PropertyDetails {
+  propertyStreet: string;
+  propertyCityInput: string;
+  propertyZipInput: string;
+  propertyBeds: number;
+  propertyBaths: number;
+  propertySqft: number;
+  propertyType: PropertyType;
+}
 
+/** Street, city and ZIP only: all the agent referral form needs when it
+ * isn't running an analysis. Adds any problems to `errors`. */
+export function readAddressFields(raw: Record<string, string>, errors: Record<string, string>) {
   const propertyStreet = readString(raw, 'property_street');
   if (!propertyStreet) errors.property_street = 'Street address is required.';
 
@@ -70,6 +80,16 @@ export function validateIntake(raw: Record<string, string>): ValidationResult {
   const propertyZipInput = readString(raw, 'property_zip_input');
   if (!propertyZipInput) errors.property_zip_input = 'ZIP code is required.';
 
+  return { propertyStreet, propertyCityInput, propertyZipInput };
+}
+
+/** The address and property fields the estimate itself needs. Shared
+ * with the agent referral form's analysis-only option
+ * (src/lib/agent-referral/validation.ts), so both forms accept exactly the
+ * same values. Adds any problems to `errors`; the returned values are only
+ * meaningful when it added none. */
+export function readPropertyDetails(raw: Record<string, string>, errors: Record<string, string>): PropertyDetails {
+  const { propertyStreet, propertyCityInput, propertyZipInput } = readAddressFields(raw, errors);
   const propertyTypeRaw = readString(raw, 'property_type');
   const propertyType = PROPERTY_TYPES.find((t) => t === propertyTypeRaw);
   if (!propertyType) errors.property_type = 'Select a property type.';
@@ -91,6 +111,30 @@ export function validateIntake(raw: Record<string, string>): ValidationResult {
   if (!sqftRaw || !Number.isFinite(propertySqft) || propertySqft <= 0 || propertySqft > 50000) {
     errors.property_sqft = 'Enter a valid square footage.';
   }
+
+  return {
+    propertyStreet,
+    propertyCityInput,
+    propertyZipInput,
+    propertyBeds,
+    propertyBaths,
+    propertySqft,
+    propertyType: propertyType as PropertyType,
+  };
+}
+
+export function validateIntake(raw: Record<string, string>): ValidationResult {
+  const errors: Record<string, string> = {};
+
+  const {
+    propertyStreet,
+    propertyCityInput,
+    propertyZipInput,
+    propertyBeds,
+    propertyBaths,
+    propertySqft,
+    propertyType,
+  } = readPropertyDetails(raw, errors);
 
   const propertyStatusRaw = readString(raw, 'property_status');
   const propertyStatus = PROPERTY_STATUSES.find((s) => s === propertyStatusRaw);
@@ -150,7 +194,7 @@ export function validateIntake(raw: Record<string, string>): ValidationResult {
       propertyBeds,
       propertyBaths,
       propertySqft,
-      propertyType: propertyType as PropertyType,
+      propertyType,
       propertyStatus: propertyStatus as PropertyStatus,
       desiredTimeline: desiredTimeline as Timeline,
       currentRent,
