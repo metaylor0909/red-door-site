@@ -8,9 +8,11 @@
 // Lead", fixed labeled lines, everything else in Comments. LeadSimple sets
 // the lead source from the inbound address alone, so referrals need their
 // own address, from a "Realtor Referral" source created in LeadSimple
-// (Settings > Sources > Add Source). Until that address is filled in below,
-// no LeadSimple email is sent, and the notification to Chris says so, so
-// he can add the lead by hand.
+// (Settings > Sources > Add Source). Chris set that source up on Dec 11
+// (its address is under Settings > Sources > Realtor Referral > Next >
+// Configure Auto-Import). If the address below is ever set to null, no
+// LeadSimple email is sent, and the notification to Chris says so, so he
+// can add the lead by hand.
 
 import type { AgentReferral } from './validation';
 
@@ -18,9 +20,8 @@ const SENDER = '"Red Door Property Management" <reports@mail.rdpmindy.com>';
 const STAFF_RECIPIENT = 'cknight@rdpmindy.com';
 const CHRIS_REPLY_TO = 'cknight@rdpmindy.com';
 
-/** The inbound address of LeadSimple's "Realtor Referral" source. Null
- * until Red Door creates that source and sends the address. */
-export const LEADSIMPLE_AGENT_REFERRAL_ADDRESS: string | null = null;
+/** The inbound address of LeadSimple's "Realtor Referral" source. */
+export const LEADSIMPLE_AGENT_REFERRAL_ADDRESS: string | null = 'new-dealf8365a10c7@newlead.leadsimple.com';
 
 const RED_DOOR_ADDRESS = '3815 River Crossing Parkway, Suite 100, Indianapolis, Indiana 46240';
 
