@@ -10,7 +10,7 @@ the decisions below are made.** The pop-up's text lives in
 | Term | Source |
 |---|---|
 | $500 for a referred client who signs a management agreement, once the property is leased | Chris's July 14, 2026 agent email, which Michael approved July 15 |
-| Paid once the first rent is received | Michael, December 28, 2026 |
+| Paid within 14 days of receiving the first rent | Michael, December 28, 2026 |
 | For licensed real estate professionals | Same email |
 | The client has agreed to hear from Red Door | The form's existing permission requirement |
 | An estimate request alone doesn't qualify | Chris's December 28 instructions |
@@ -21,7 +21,7 @@ No written, approved terms document turned up in Gmail or Drive.
 ## Decisions for Michael
 
 1. **Trigger:** decided December 28, 2026: first rent received.
-2. **When it's paid:** how many days after the first rent is received?
+2. **When it's paid:** decided December 28, 2026: within 14 days of that.
 3. **Who is paid:** the agent's brokerage, or the agent? What paperwork comes
    first (W-9, referral agreement)? *Attorney or managing broker question.*
    An Indiana Association of Realtors form in Drive says a licensee can't be
