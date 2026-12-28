@@ -16,6 +16,8 @@ interface Props {
   /** Path only, e.g. "/blog/some-post" — the domain is added here. */
   path: string;
   ogImage?: string;
+  /** Where the mobile sticky bar's "Free Rent Analysis" button goes. */
+  analysisHref?: string;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   description,
   path,
   ogImage = 'https://www.reddoorrents.com/red-door-og-image.png',
+  analysisHref,
 } = Astro.props;
 
 const canonicalUrl = `https://www.reddoorrents.com${path}`;
@@ -88,7 +91,7 @@ const ga4MeasurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
       <slot />
     </main>
     <SiteFooter />
-    <MobileSticky />
+    <MobileSticky analysisHref={analysisHref} />
     <script src="../scripts/chrome.js"></script>
   </body>
 </html>

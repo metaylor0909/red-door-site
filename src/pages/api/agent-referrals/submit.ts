@@ -35,8 +35,8 @@ export const prerender = false;
 
 const LOG = 'agent-referrals/submit';
 
-function jsonError(status: number, message: string, fieldErrors?: Record<string, string>): Response {
-  return new Response(JSON.stringify({ error: message, fieldErrors }), {
+function jsonError(status: number, message: string, fieldErrors?: Record<string, string>, code?: string): Response {
+  return new Response(JSON.stringify({ error: message, fieldErrors, code }), {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
@@ -68,7 +68,9 @@ export const POST: APIRoute = async ({ request }) => {
   if (typeof turnstileSecret === 'string' && turnstileSecret.length > 0) {
     const token = raw['cf-turnstile-response'];
     const passed = token ? await verifyTurnstileToken(token, turnstileSecret) : false;
-    if (!passed) return jsonError(400, 'Spam check failed. Please try again.');
+    if (!token) console.warn(`[${LOG}] No Turnstile token in the submission.`);
+    // The code tells the page to get a new token and try once more.
+    if (!passed) return jsonError(400, 'Spam check failed. Please try again.', undefined, 'spam_check');
   } else {
     console.warn(`[${LOG}] TURNSTILE_SECRET_KEY not configured — spam check skipped.`);
   }

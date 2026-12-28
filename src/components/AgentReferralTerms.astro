@@ -1,0 +1,204 @@
+---
+// The $500 agent referral terms, in a pop-up on /agent-referrals.
+//
+// DRAFT (Dec 28, 2026): not approved for publishing. Every <mark> is a
+// decision Michael still has to make. When he has, replace each one with
+// the answer, delete the draft note, and delete the `mark` and
+// .terms-draft styles. What isn't marked comes from the offer Chris's
+// realtor emails made in July 2026 (which Michael approved) or from the
+// page itself; sources: claude/agent-referral-terms-draft.md.
+//
+// A native <dialog>: showModal() keeps the keyboard inside it, closes it on
+// Escape, and returns focus to the link that opened it. The page stays put
+// underneath, so nothing typed in the form is lost.
+---
+
+<dialog class="terms-dialog" aria-labelledby="terms-title" data-terms-dialog>
+  <div class="terms-head">
+    <h2 id="terms-title">Agent Referral Terms</h2>
+    <button class="terms-close" type="button" aria-label="Close referral terms" data-terms-close>
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="terms-body" tabindex="0" role="region" aria-labelledby="terms-title">
+    <p class="terms-draft">Draft for Michael&rsquo;s approval. Highlighted items aren&rsquo;t decided yet.</p>
+
+    <h3>What we pay</h3>
+    <p>
+      Red Door Property Management pays $500 for a qualifying referral. <mark>To decide: per home, or per owner?</mark>
+    </p>
+
+    <h3>Who is eligible</h3>
+    <p>
+      Licensed real estate professionals who refer a rental owner to us.{' '}
+      <mark>To decide: Indiana licenses only? Are Red Door Real Estate&rsquo;s own agents eligible?</mark>
+    </p>
+
+    <h3>What qualifies</h3>
+    <p>A referral qualifies when all three of these happen:</p>
+    <ol>
+      <li>
+        You refer your client to us, and they&rsquo;ve agreed to hear from us.{' '}
+        <mark>To decide: does it have to come through the Refer an Owner form?</mark>
+      </li>
+      <li>Your client signs a property management agreement with Red Door.</li>
+      <li>The home is leased.</li>
+    </ol>
+    <p>
+      <strong>A rental analysis request alone doesn&rsquo;t qualify.</strong> You can run one without referring anyone,
+      and refer your client later if they decide to rent.
+    </p>
+
+    <h3>Existing and duplicate leads</h3>
+    <p>
+      <mark>To decide: does a referral count if the owner is already a client, or already talking with us?</mark>{' '}
+      <mark>To decide: if two agents refer the same owner, who is paid?</mark>
+    </p>
+
+    <h3>When we pay</h3>
+    <p>
+      The payment comes due once the home is leased.{' '}
+      <mark>To decide: what counts as leased (signed lease, move-in or first rent received), and how many days until we pay?</mark>
+    </p>
+
+    <h3>Who receives the payment</h3>
+    <p><mark>To decide, with your attorney: is it paid to the agent&rsquo;s brokerage, and what paperwork is needed first?</mark></p>
+
+    <h3>What doesn&rsquo;t qualify</h3>
+    <ul>
+      <li>A rental analysis request without a referral</li>
+      <li>An owner who doesn&rsquo;t sign a management agreement with us</li>
+      <li>A home that isn&rsquo;t leased</li>
+      <li><mark>To decide: leasing-only service, homes the agent owns, or homes where we already pay that agent a commission?</mark></li>
+    </ul>
+
+    <h3>Your client stays your client</h3>
+    <p>When your client is ready to sell or buy, we send them back to you.</p>
+
+    <h3>Changes to the program</h3>
+    <p><mark>To decide: can Red Door change or end the program, and are referrals already sent still honored?</mark></p>
+
+    <h3>Questions</h3>
+    <p>Call us at <a href="tel:3176601626">317.660.1626</a>.</p>
+  </div>
+</dialog>
+
+<style>
+  .terms-dialog {
+    width: min(680px, calc(100vw - 24px));
+    max-height: min(86vh, 860px);
+    max-height: min(86dvh, 860px);
+    padding: 0;
+    overflow: hidden;
+    color: var(--charcoal);
+    background: var(--white);
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-strong);
+  }
+  .terms-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .terms-dialog::backdrop {
+    background: rgba(10, 10, 10, .7);
+  }
+  .terms-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 16px 16px clamp(18px, 4vw, 32px);
+    border-bottom: 1px solid var(--line);
+  }
+  .terms-head h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+  }
+  .terms-close {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+    background: var(--soft);
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .terms-close:hover {
+    background: var(--line);
+  }
+  .terms-close:focus-visible {
+    outline: 3px solid var(--brand-mid);
+    outline-offset: 2px;
+  }
+  .terms-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px clamp(18px, 4vw, 32px) 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .terms-body:focus-visible {
+    outline: 2px solid var(--brand-mid);
+    outline-offset: -3px;
+  }
+  .terms-body h3 {
+    margin: 22px 0 6px;
+    font-size: 1.12rem;
+  }
+  .terms-body p {
+    margin: 0 0 8px;
+  }
+  .terms-body ol,
+  .terms-body ul {
+    margin: 0 0 10px;
+    padding-left: 22px;
+  }
+  .terms-body li {
+    margin-bottom: 6px;
+  }
+  .terms-body a {
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .terms-draft {
+    padding: 10px 14px;
+    background: var(--brand-tint);
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .terms-body mark {
+    padding: 1px 4px;
+    color: var(--ink);
+    background: #ffe9a8;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  :global(html:has(.terms-dialog[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  (function () {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-terms-dialog]');
+    if (!dialog) return;
+    document.querySelectorAll('[data-terms-open]').forEach((opener) => {
+      opener.addEventListener('click', () => {
+        dialog.showModal();
+        dialog.querySelector('.terms-body')!.scrollTop = 0;
+      });
+    });
+    dialog.querySelector('[data-terms-close]')!.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>

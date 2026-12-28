@@ -1,13 +1,14 @@
 // Validates an /agent-referrals submission. Pure function, like
 // rental-analysis/validation.ts, so it can be tested on plain objects.
 //
-// Two modes, picked by the "Just run a rental analysis for me" checkbox:
-// - Referral (box unticked): owner name plus an email or phone are
-//   required, and the agent must confirm the owner agreed to hear from Red
-//   Door. Property type, beds, baths and square footage aren't asked for.
-// - Analysis only (box ticked): the estimate pipeline needs property type,
-//   beds, baths and square footage, so those become required; owner
-//   details are optional and no owner is contacted.
+// Two modes, picked by the page's tabs (the hidden analysis_only field):
+// - Referral: owner name plus an email or phone are required, and the agent
+//   must confirm the owner agreed to hear from Red Door. Property type,
+//   beds, baths and square footage aren't asked for.
+// - Analysis only: the estimate pipeline needs property type, beds, baths
+//   and square footage, so those are required. Owner details and notes
+//   (which could name the owner) are dropped here even if a request
+//   includes them, so they're never stored, emailed or sent to LeadSimple.
 
 import {
   EMAIL_PATTERN,
@@ -79,10 +80,11 @@ export function validateAgentReferral(raw: Record<string, string>): AgentReferra
   const agentPhone = readString(raw, 'agent_phone');
   if (!agentPhone) errors.agent_phone = 'Phone number is required.';
 
-  const ownerFirstName = readString(raw, 'owner_first_name');
-  const ownerLastName = readString(raw, 'owner_last_name');
-  const ownerEmail = readString(raw, 'owner_email');
-  const ownerPhone = readString(raw, 'owner_phone');
+  const readReferralOnly = (key: string) => (analysisOnly ? '' : readString(raw, key));
+  const ownerFirstName = readReferralOnly('owner_first_name');
+  const ownerLastName = readReferralOnly('owner_last_name');
+  const ownerEmail = readReferralOnly('owner_email');
+  const ownerPhone = readReferralOnly('owner_phone');
   if (ownerEmail && !EMAIL_PATTERN.test(ownerEmail)) errors.owner_email = 'Check the owner’s email address.';
   if (!analysisOnly) {
     if (!ownerFirstName) errors.owner_first_name = 'Owner’s first name is required.';
@@ -127,7 +129,7 @@ export function validateAgentReferral(raw: Record<string, string>): AgentReferra
       propertyStreet: address.propertyStreet,
       propertyCityInput: address.propertyCityInput,
       propertyZipInput: address.propertyZipInput,
-      notes: orNull(readString(raw, 'notes')),
+      notes: orNull(readReferralOnly('notes')),
       analysisOnly,
       // Not recorded for analysis-only: no owner is contacted.
       ownerPermission: !analysisOnly && ownerPermission,
