@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the public PDF opens the print layout, is cached, and expires 1`] = `
+[
+  {
+    "gotoOptions": {
+      "timeout": 30000,
+      "waitUntil": "networkidle0",
+    },
+    "pdfOptions": {
+      "displayHeaderFooter": true,
+      "footerTemplate": "<div style="width:100%;font-size:8px;color:#717073;text-align:center;font-family:Arial,sans-serif;">Red Door Property Management &middot; 317.660.1626 &middot; Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>",
+      "format": "letter",
+      "headerTemplate": "<div></div>",
+      "margin": {
+        "bottom": "0.65in",
+        "left": "0.5in",
+        "right": "0.5in",
+        "top": "0.5in",
+      },
+      "printBackground": true,
+      "scale": 0.72,
+    },
+    "rejectRequestPattern": [
+      "/googletagmanager\\.com/",
+      "/google-analytics\\.com/",
+      "/analytics\\.google\\.com/",
+    ],
+    "url": StringMatching /\\\\/rental-analysis\\\\/\\[0-9a-f-\\]\\{36\\}\\\\\\?print=1\\$/,
+    "viewport": {
+      "height": 1400,
+      "width": 1100,
+    },
+  },
+]
+`;

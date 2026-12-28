@@ -180,6 +180,7 @@ interface DbRow extends RentalAnalysisRow {
   property_sqft: number | null;
   property_type: string;
   snapshot_json: string;
+  requested_by: string;
 }
 
 interface Snapshot {
@@ -232,8 +233,14 @@ const isPrint = Astro.url.searchParams.get('print') === '1';
 // add to the "times returned" count or set off another alert.
 const isStaffView = Astro.url.searchParams.get('from') === 'alert';
 
+// A report the internal Hub ran for a lease renewal (/api/hub/rental-
+// analysis). The owner is already a client, so it isn't a lead: opening it
+// is never tracked and never alerts Chris, and it leaves out Chris, the
+// scheduling link and the pitch to manage the home.
+const isHubReport = row.requested_by === 'hub';
+
 // View tracking + decision #5's return-visit BD alert.
-if (!isPrint && !isStaffView) {
+if (!isPrint && !isStaffView && !isHubReport) {
 const now = new Date();
 const update = computeViewTrackingUpdate(row, now);
 await db
@@ -295,7 +302,7 @@ if (update.shouldFireAlert) {
     console.warn('[rental-analysis/token] RESEND_API_KEY not configured — return-visit email to Chris skipped.');
   }
 }
-} // end if (!isPrint && !isStaffView)
+} // end if (!isPrint && !isStaffView && !isHubReport)
 
 // "From Red Door" post carousel — real Sanity query, most-recent-4 from
 // the Market Reports / Landlord Tips categories (decision #5). Queried
@@ -538,11 +545,11 @@ const preparedDate = new Date(row.created_at).toLocaleDateString('en-US', { mont
           ) : (
             <p class="report-hero-dek">
               We couldn't find enough comparable rentals near this property to produce an automated estimate.
-              Chris Knight will review it personally and follow up with a rent range.
+              {!isHubReport && 'Chris Knight will review it personally and follow up with a rent range.'}
             </p>
           )}
           <div class="cta-row">
-            <a class="btn btn-primary" href={CALENDLY_URL} target="_blank" rel="noopener">Talk to Red Door About Managing This Property</a>
+            {!isHubReport && <a class="btn btn-primary" href={CALENDLY_URL} target="_blank" rel="noopener">Talk to Red Door About Managing This Property</a>}
             <a class="btn btn-secondary" href={`/rental-analysis/${token}/pdf`} data-pdf-download>Download PDF</a>
           </div>
         </div>
@@ -727,8 +734,10 @@ const preparedDate = new Date(row.created_at).toLocaleDateString('en-US', { mont
           {/* The last paragraph in each city's content ("{City} won't always
               have listings live... homes available nearby are shown below
               instead of a dead end") describes the homes-for-rent page, not
-              this report, so it's left out here. */}
-          {cityContentEntry?.snapshotDetail
+              this report, so it's left out here. Hub reports leave out the
+              rest too: it's fixed text whose figures drift from the live ones
+              above it. */}
+          {!isHubReport && cityContentEntry?.snapshotDetail
             .filter((paragraph) => !/instead of a dead end/i.test(paragraph))
             .map((paragraph) => <p class="snapshot-detail">{paragraph}</p>)}
 
@@ -813,9 +822,11 @@ const preparedDate = new Date(row.created_at).toLocaleDateString('en-US', { mont
               <div class="snapshot-stat-row"><span class="snapshot-stat-label">Average Sale Price</span><span class="snapshot-stat-value">{formatCurrency(citySnapshot.sale.averagePrice)}</span></div>
               <div class="snapshot-stat-row"><span class="snapshot-stat-label">Median Sale Price</span><span class="snapshot-stat-value">{formatCurrency(citySnapshot.sale.medianPrice)}</span></div>
               <div class="snapshot-stat-row"><span class="snapshot-stat-label">Active Listings</span><span class="snapshot-stat-value">{citySnapshot.sale.activeListings}</span></div>
-              <p class="snapshot-note">
-                Weighing selling versus continuing to rent? {citySnapshot.sale.activeListings} active {rentCastDisplayName} listings are averaging {formatCurrency(citySnapshot.sale.averagePrice)}.
-              </p>
+              {!isHubReport && (
+                <p class="snapshot-note">
+                  Weighing selling versus continuing to rent? {citySnapshot.sale.activeListings} active {rentCastDisplayName} listings are averaging {formatCurrency(citySnapshot.sale.averagePrice)}.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -877,15 +888,21 @@ const preparedDate = new Date(row.created_at).toLocaleDateString('en-US', { mont
     <section class="print-report-contact">
       <div class="container">
         <h2>Questions About This Analysis?</h2>
-        <p><strong>Chris Knight</strong>, Business Development Manager, Red Door Property Management</p>
-        <p>317.660.1626 &middot; reddoorrents.com &middot; Schedule a call: calendly.com/cknight-19/phone-call</p>
-        <p class="print-report-link">View this report online: {reportUrl}</p>
+        {isHubReport ? (
+          <p>Reply to the email it came with, or call Red Door Property Management at 317-660-1626.</p>
+        ) : (
+          <>
+            <p><strong>Chris Knight</strong>, Business Development Manager, Red Door Property Management</p>
+            <p>317.660.1626 &middot; reddoorrents.com &middot; Schedule a call: calendly.com/cknight-19/phone-call</p>
+            <p class="print-report-link">View this report online: {reportUrl}</p>
+          </>
+        )}
         <p class="print-report-fine">This analysis is an estimate based on comparable rentals and market data available on {preparedDate}. It is not an appraisal or a guarantee of rent.</p>
       </div>
     </section>
   )}
 
-  {!isPrint && (
+  {!isPrint && !isHubReport && (
   <section class="section-dark final-cta">
     <div class="container reveal">
       <h2>Curious What Red Door Could Do for This Property?</h2>

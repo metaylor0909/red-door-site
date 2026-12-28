@@ -6,8 +6,9 @@
 // its own emails, since who the report is for differs between them.
 //
 // Costs: each run makes one RentEngine comps call ($0.50, 40 a day across
-// both forms) and, when configured, one RentCast call. Callers must have
-// passed Turnstile and field validation before calling this.
+// every caller) and, when configured, one RentCast call. Callers must have
+// passed Turnstile (or the Hub's signature check, src/lib/hub/auth.ts) and
+// field validation before calling this.
 
 import { geocodeAddress } from './geocode';
 import { fetchComps } from './rentengine-client';

@@ -51,3 +51,8 @@ RESEND_API_KEY=
 # secret, but left blank here anyway rather than pre-filled, so nobody
 # fires a real alert to Chris's inbox by accident during local testing.
 ZAPIER_BD_ALERT_WEBHOOK_URL=
+
+# Shared with Red Door's internal Hub, which signs every /api/hub/* request
+# with it (src/lib/hub/auth.ts). 32 characters or more; the same value goes on
+# the Hub. Without it those endpoints refuse everything.
+HUB_RENTAL_ANALYSIS_SECRET=

@@ -125,7 +125,9 @@ export async function fetchRentCastComps(subject: SubjectProperty, config: RentC
   try {
     const response = await fetch(url, { headers: { 'X-Api-Key': config.apiKey, accept: 'application/json' } });
     if (!response.ok) {
-      console.error(`[rental-analysis] RentCast AVM comps request failed: ${response.status} ${await response.text()}`);
+      // Keep the address out of the logs if RentCast repeats it back.
+      const detail = (await response.text()).replaceAll(subject.address, '[address]');
+      console.error(`[rental-analysis] RentCast AVM comps request failed: ${response.status} ${detail}`);
       return [];
     }
     const data = (await response.json()) as RentCastAvmResponse;

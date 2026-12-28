@@ -30,7 +30,9 @@ export async function geocodeAddress(address: string, mapboxToken: string): Prom
 
   const response = await fetch(url.toString());
   if (!response.ok) {
-    throw new Error(`Mapbox geocoding request failed: ${response.status} ${await response.text()}`);
+    // Keep the address out of the logs if Mapbox repeats it back.
+    const detail = (await response.text()).replaceAll(address, '[address]');
+    throw new Error(`Mapbox geocoding request failed: ${response.status} ${detail}`);
   }
 
   const data = (await response.json()) as {
