@@ -162,10 +162,9 @@ export function buildStaffNotificationEmail(
  * primary contact on analysis-only requests, and the owner only when the
  * agent confirmed the owner agreed to be contacted. Comments start with
  * the submission type and consent status; owner referrals also carry the
- * referring agent's details there. Analysis-only requests leave out any
- * owner details the agent added, since that owner hasn't agreed to be
- * contacted (they're still in Chris's notification and in D1). Null when
- * the source address isn't set up yet. */
+ * referring agent's details there. Analysis-only requests carry no owner
+ * details at all (see validation.ts). Null when the source address isn't
+ * set up yet. */
 export function buildLeadSimpleReferralEmail(
   r: AgentReferral,
   analysis: AnalysisSummary | null

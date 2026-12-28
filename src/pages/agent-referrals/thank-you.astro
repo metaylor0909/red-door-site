@@ -44,7 +44,7 @@ const pageDescription = 'Your referral has been sent to Red Door Property Manage
         <h2>Your Client Stays Your Client</h2>
         <p>We manage the rental. When your client is ready to sell or buy, we send them back to you.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/agent-referrals">Send Another Referral</a>
+          <a class="btn btn-primary" href="/agent-referrals#refer-an-owner" data-again>Send Another Referral</a>
           <a class="btn btn-secondary" href="tel:3176601626">Call 317.660.1626</a>
         </div>
       </div>
@@ -62,6 +62,9 @@ const pageDescription = 'Your referral has been sent to Red Door Property Manage
         document.querySelector('[data-kicker]').textContent = 'Request Received';
         document.querySelector('[data-heading]').textContent =
           type === 'analysis' ? 'Your Rental Analysis Is Ready' : 'Thanks for Your Request';
+        var again = document.querySelector('[data-again]');
+        again.textContent = 'Run Another Analysis';
+        again.href = '/agent-referrals#referral-form';
       }
       var report = params.get('report');
       if (type === 'analysis' && report && /^[0-9a-f-]{36}$/i.test(report)) {

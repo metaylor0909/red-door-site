@@ -1,177 +1,147 @@
 ---
-// /agent-referrals — where real estate agents refer a rental owner to Red
-// Door, or ask for a rental analysis on a listing (Dec 2026). Research and
-// reasoning: claude/agent-referral-and-branded-analysis-research.md.
+// /agent-referrals — where real estate agents run a free rental analysis on
+// a listing, or refer a rental owner to Red Door. Built Dec 2026; redesigned
+// Dec 28 from Chris's mock-up as the landing page for the Facebook and
+// Instantly campaigns, so the estimate leads and the referral comes second.
+// Research and reasoning: claude/agent-referral-and-branded-analysis-research.md.
 //
-// Deliberately not in the header nav: agents mostly arrive from outreach
-// emails that link here directly. It IS indexed, in the sitemap, and linked
-// once from the footer, so agents who search for Red Door after an email
-// find a real page, and it isn't an orphan.
+// Deliberately not in the header nav: agents mostly arrive from ads and
+// outreach emails that link here directly. It IS indexed, in the sitemap,
+// and linked once from the footer, so agents who search for Red Door after
+// an email find a real page, and it isn't an orphan.
 //
 // "Agent", not "Realtor": REALTOR® is the National Association of
 // Realtors' trademark for its members, not a general term.
 //
-// Posts to /api/agent-referrals/submit. Ticking "Just run a rental
-// analysis" reveals the property details the estimate needs, makes the
-// owner's details optional, and drops the owner-permission checkbox, since
-// no owner is contacted. The server enforces the same rules
-// (src/lib/agent-referral/validation.ts).
+// One form, two tabs, posting to /api/agent-referrals/submit. The hidden
+// analysis_only field says which tab is active. The other tab's fieldsets
+// are disabled as well as hidden, so what was typed there is kept on
+// screen for a switch back but never submitted. The server enforces the
+// same split (src/lib/agent-referral/validation.ts).
+//
+// Linking to #refer-an-owner opens the Refer an Owner tab.
 //
 // No address autocomplete here, unlike the rental analysis form: that
 // script is bound to RentalAnalysisForm's own markup. Mapbox geocodes the
 // typed address server-side either way.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AgentReferralTerms from '../components/AgentReferralTerms.astro';
 import { AGENT_CONSENT_TEXT, OWNER_PERMISSION_TEXT } from '../lib/agent-referral/validation';
 
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
-const pageTitle = 'Real Estate Agent Referrals | Red Door Property Management';
+const pageTitle = 'Rental Analysis for Agents | Red Door Property Management';
 const pageDescription =
-  'Refer a rental owner to Red Door Property Management. We manage the home, and when your client is ready to sell or buy, we send them back to you.';
+  'Before another price cut, see what your Indianapolis-area listing could rent for. Free rent estimate with nearby comparable rentals. Your client stays your client.';
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} path="/agent-referrals">
+<BaseLayout title={pageTitle} description={pageDescription} path="/agent-referrals" analysisHref="#referral-form">
   <Fragment slot="head">
+    {/* Defined before Turnstile's script loads, which looks it up by name.
+        The code lets a visitor tell us why the check failed. */}
+    {turnstileSiteKey && (
+      <script is:inline>
+        window.rdTurnstileError = function (code) {
+          window.rdTurnstileErrorCode = code;
+          return true;
+        };
+      </script>
+    )}
     {turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
   </Fragment>
 
   <section class="hero" aria-labelledby="page-title">
     <div class="hero-content">
       <div class="eyebrow">For Real Estate Agents</div>
-      <h1 id="page-title"><span>Refer a Rental Owner</span></h1>
-      <p class="hero-copy">
-        When a client needs their home managed instead of sold, send them to us. We manage the rental. When they&rsquo;re
-        ready to sell or buy, we send them back to you.
-      </p>
+      <h1 id="page-title">Give Your Seller Another Option</h1>
+      <p class="hero-copy">Before another price cut, see what your Indianapolis-area listing could rent for.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#referral-form">Send a Referral</a>
-        <a class="btn btn-secondary" href="tel:3176601626">Call 317.660.1626</a>
+        <a class="btn btn-primary" href="#referral-form" data-select-tab="analysis">Run a Free Rental Analysis</a>
+        <a class="btn btn-secondary" href="#referral-form" data-select-tab="referral">Refer an Owner</a>
       </div>
     </div>
-    <a class="scroll-cue" href="#referral-main" aria-label="Scroll to content">
-      <span aria-hidden="true"></span>
-      Scroll
-    </a>
   </section>
 
   <section id="referral-main">
     <div class="container contact-grid">
-      <div class="reveal referral-intro">
-        <h2>How Referrals Work</h2>
-        <ol class="referral-steps">
-          <li>
-            <strong>Send us the owner and the property.</strong>
-            The form takes about two minutes.
-          </li>
-          <li>
-            <strong>We contact your client.</strong>
-            By phone or email, and we let you know once we&rsquo;ve connected.
-          </li>
-          <li>
-            <strong>We manage the rental.</strong>
-            Pricing, marketing, screening, leasing, maintenance and owner reporting.
-          </li>
-          <li>
-            <strong>Your client stays your client.</strong>
-            When they&rsquo;re ready to sell or buy, we send them back to you.
-          </li>
-        </ol>
+      <div class="agent-intro">
+        <h2>Your client stays your client.</h2>
+        <ul class="agent-checks">
+          <li>No referral required for an estimate</li>
+          <li>No owner contact without your permission</li>
+          <li>We send your client back to you when they&rsquo;re ready to sell or buy</li>
+          <li>Earn $500 for qualifying referrals</li>
+        </ul>
+        <button class="agent-terms-link" type="button" aria-haspopup="dialog" data-terms-open>View referral terms</button>
 
-        <h3>Just Need a Rent Number?</h3>
-        <p>
-          Tick <strong>Just run a rental analysis for me</strong> and we&rsquo;ll email you a rent estimate with nearby
-          comparable rentals. We won&rsquo;t contact the owner.
-        </p>
-
-        <h3>About Red Door</h3>
-        <p>
-          A family-run Indianapolis company, managing single-family rentals for owners and investors across the metro
-          for more than 50 years.
-        </p>
-        <p class="contact-phone">Questions? <a href="tel:3176601626">317.660.1626</a></p>
+        <div class="agent-receive">
+          <h3>What you&rsquo;ll receive</h3>
+          <p>
+            We&rsquo;ll email you a rent estimate, a rent range and nearby comparable rentals to share with your seller.
+          </p>
+          <p class="contact-phone"><strong>Questions?</strong> <a href="tel:3176601626">317.660.1626</a></p>
+        </div>
       </div>
 
-      <form id="referral-form" class="form-card reveal referral-form" data-referral-form novalidate>
-        <h2>Send a Referral</h2>
+      <form id="referral-form" class="form-card agent-form" data-referral-form novalidate>
+        <div class="agent-tabs" role="tablist" aria-label="What would you like to do?">
+          <button type="button" role="tab" id="tab-analysis" aria-controls="agent-panel" aria-selected="true" data-tab="analysis">
+            Rental Analysis
+          </button>
+          <button type="button" role="tab" id="tab-referral" aria-controls="agent-panel" aria-selected="false" tabindex="-1" data-tab="referral">
+            Refer an Owner
+          </button>
+        </div>
 
-        <label class="checkbox-label referral-mode">
-          <input type="checkbox" name="analysis_only" data-analysis-only />
-          <span><strong>Just run a rental analysis for me.</strong> Don&rsquo;t contact the owner yet.</span>
-        </label>
+        <div class="agent-panel" id="agent-panel" role="tabpanel" aria-labelledby="tab-analysis" data-panel>
+          <input type="hidden" name="analysis_only" value="true" data-analysis-only />
+          <input type="hidden" name="utm_source" data-utm="utm_source" />
+          <input type="hidden" name="utm_campaign" data-utm="utm_campaign" />
 
-        <fieldset>
-          <legend>About you</legend>
-          <div class="field-grid">
-            <label>First name
-              <input name="agent_first_name" autocomplete="given-name" required />
-            </label>
-            <label>Last name
-              <input name="agent_last_name" autocomplete="family-name" required />
-            </label>
+          <div data-mode="analysis">
+            <h2>Free Rental Analysis</h2>
+            <p>We&rsquo;ll email your report directly to you. We won&rsquo;t contact your client.</p>
           </div>
-          <label>Brokerage
-            <input name="agent_brokerage" autocomplete="organization" required />
-          </label>
-          <div class="field-grid">
-            <label>Email
-              <input type="email" name="agent_email" autocomplete="email" required />
-            </label>
-            <label>Phone
-              <input type="tel" name="agent_phone" autocomplete="tel" required />
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>The owner <span class="consent" data-owner-optional hidden>Optional</span></legend>
-          <div class="field-grid">
-            <label>First name
-              <input name="owner_first_name" autocomplete="off" data-owner-required required />
-            </label>
-            <label>Last name
-              <input name="owner_last_name" autocomplete="off" data-owner-required required />
-            </label>
-          </div>
-          <div class="field-grid">
-            <label>Email
-              <input type="email" name="owner_email" autocomplete="off" />
-            </label>
-            <label>Phone
-              <input type="tel" name="owner_phone" autocomplete="off" />
-            </label>
-          </div>
-          <p class="consent field-note" data-owner-contact-note>Add the owner&rsquo;s email, phone, or both.</p>
-        </fieldset>
-
-        <fieldset>
-          <legend>The property</legend>
-          <label>Street address
-            <input name="property_street" autocomplete="off" placeholder="123 Main Street" required />
-          </label>
-          <div class="field-grid">
-            <label>City
-              <input name="property_city_input" autocomplete="off" placeholder="Indianapolis" required />
-            </label>
-            <label>ZIP code
-              <input name="property_zip_input" autocomplete="off" inputmode="numeric" placeholder="46220" required />
-            </label>
+          <div data-mode="referral" hidden>
+            <h2>Refer an Owner</h2>
+            <p>We&rsquo;ll contact your client by phone or email, and let you know once we&rsquo;ve connected.</p>
           </div>
 
-          <div class="referral-property-details" data-property-details hidden>
-            <label>Property type
-              <select name="property_type" data-analysis-required>
-                <option value="">Choose a property type</option>
-                <option value="single-family">Single-family home</option>
-                <option value="townhome">Townhome</option>
-                <option value="condo">Condo</option>
-                <option value="duplex">Duplex</option>
-                <option value="multi-family">Multi-family property</option>
-                <option value="other">Other</option>
-              </select>
+          <fieldset>
+            <legend>The property</legend>
+            <label>Street address
+              <input name="property_street" autocomplete="off" required />
             </label>
             <div class="field-grid">
+              <label>City
+                <input name="property_city_input" autocomplete="off" required />
+              </label>
+              <label>ZIP code
+                <input name="property_zip_input" autocomplete="off" inputmode="numeric" required />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset data-mode="analysis" aria-label="Property details">
+            <div class="field-grid">
+              <label>Property type
+                <select name="property_type" required>
+                  <option value="">Choose a property type</option>
+                  <option value="single-family">Single-family home</option>
+                  <option value="townhome">Townhome</option>
+                  <option value="condo">Condo</option>
+                  <option value="duplex">Duplex</option>
+                  <option value="multi-family">Multi-family property</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Square footage
+                <input name="property_sqft" type="number" min="1" inputmode="numeric" required />
+              </label>
+            </div>
+            <div class="field-grid">
               <label>Bedrooms
-                <select name="property_beds" data-analysis-required>
+                <select name="property_beds" required>
                   <option value="">Select</option>
                   <option value="0">Studio</option>
                   <option value="1">1</option>
@@ -182,7 +152,7 @@ const pageDescription =
                 </select>
               </label>
               <label>Bathrooms
-                <select name="property_baths" data-analysis-required>
+                <select name="property_baths" required>
                   <option value="">Select</option>
                   <option value="1">1</option>
                   <option value="1.5">1.5</option>
@@ -193,97 +163,263 @@ const pageDescription =
                 </select>
               </label>
             </div>
-            <label>Square footage
-              <input name="property_sqft" type="number" min="1" inputmode="numeric" placeholder="1500" data-analysis-required />
+          </fieldset>
+
+          <fieldset data-mode="referral" hidden disabled>
+            <legend>The owner</legend>
+            <div class="field-grid">
+              <label>First name
+                <input name="owner_first_name" autocomplete="off" required />
+              </label>
+              <label>Last name
+                <input name="owner_last_name" autocomplete="off" required />
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>Email
+                <input type="email" name="owner_email" autocomplete="off" aria-describedby="owner-contact-note" />
+              </label>
+              <label>Phone
+                <input type="tel" name="owner_phone" autocomplete="off" aria-describedby="owner-contact-note" />
+              </label>
+            </div>
+            <p class="consent field-note" id="owner-contact-note">Add the owner&rsquo;s email, phone, or both.</p>
+            <label>Notes <span class="consent">Optional</span>
+              <textarea name="notes" placeholder="Timing, condition, what your client is weighing"></textarea>
             </label>
-          </div>
+          </fieldset>
 
-          <label>Notes <span class="consent">Optional</span>
-            <textarea name="notes" placeholder="Timing, condition, what your client is weighing"></textarea>
+          <fieldset>
+            <legend>About you</legend>
+            <div class="field-grid">
+              <label>First name
+                <input name="agent_first_name" autocomplete="given-name" required />
+              </label>
+              <label>Last name
+                <input name="agent_last_name" autocomplete="family-name" required />
+              </label>
+            </div>
+            <label>Brokerage
+              <input name="agent_brokerage" autocomplete="organization" required />
+            </label>
+            <div class="field-grid">
+              <label>Email
+                <input type="email" name="agent_email" autocomplete="email" required />
+              </label>
+              <label>Phone
+                <input type="tel" name="agent_phone" autocomplete="tel" required />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset data-mode="referral" hidden disabled aria-label="Owner permission">
+            <label class="checkbox-label agent-check">
+              <input type="checkbox" name="owner_permission" required />
+              <span class="consent">{OWNER_PERMISSION_TEXT}</span>
+            </label>
+          </fieldset>
+          <label class="checkbox-label agent-check">
+            <input type="checkbox" name="agent_consent" required />
+            <span class="consent">{AGENT_CONSENT_TEXT}</span>
           </label>
-        </fieldset>
 
-        <input type="hidden" name="utm_source" data-utm="utm_source" />
-        <input type="hidden" name="utm_campaign" data-utm="utm_campaign" />
+          {turnstileSiteKey && (
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-error-callback="rdTurnstileError" />
+          )}
 
-        <label class="checkbox-label referral-check" data-owner-permission>
-          <input type="checkbox" name="owner_permission" required />
-          <span class="consent">{OWNER_PERMISSION_TEXT}</span>
-        </label>
-        <label class="checkbox-label referral-check">
-          <input type="checkbox" name="agent_consent" required />
-          <span class="consent">{AGENT_CONSENT_TEXT}</span>
-        </label>
-
-        {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} />}
-
-        <p class="error-text" aria-live="polite" data-form-error></p>
-        <div class="form-actions" style="justify-content:flex-end">
-          <button class="btn btn-primary" type="submit" data-submit-label>Send Referral</button>
+          <p class="error-text" role="alert" data-form-error></p>
+          <button class="btn btn-primary agent-submit" type="submit">Email My Rental Analysis</button>
         </div>
       </form>
     </div>
   </section>
 
+  <AgentReferralTerms />
+
   <style>
-    .referral-steps {
-      margin: 0 0 28px;
-      padding-left: 22px;
+    /* A shorter hero than the sitewide one, so the form starts on the
+       first screen for people arriving from an ad. */
+    .hero {
+      min-height: 0;
+      padding: 0;
     }
-    .referral-steps li {
+    .hero::after {
+      display: none;
+    }
+    .hero-content {
+      padding: 190px 0 76px;
+    }
+    .hero h1 {
       margin-bottom: 14px;
-      line-height: 1.55;
     }
-    .referral-steps strong {
-      display: block;
+    .hero-copy {
+      margin-bottom: 28px;
+      text-wrap: balance;
     }
-    .referral-intro h3 {
-      margin-top: 26px;
+    .hero .cta-row {
+      column-gap: 20px;
+      transform: none;
     }
-    .referral-form {
+    #referral-main {
+      padding-top: clamp(40px, 5vw, 64px);
+    }
+
+    .agent-intro {
+      padding-top: 18px;
+    }
+    .agent-intro h2 {
+      margin-bottom: 26px;
+    }
+    .agent-checks {
+      display: grid;
+      gap: 18px;
+      margin: 0 0 20px;
+      padding: 0;
+      list-style: none;
+    }
+    .agent-checks li {
+      position: relative;
+      padding-left: 46px;
+      color: var(--ink);
+      font-size: 1.14rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .agent-checks li::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: .1em;
+      width: 24px;
+      height: 11px;
+      border-left: 4px solid var(--brand-mid);
+      border-bottom: 4px solid var(--brand-mid);
+      transform: rotate(-45deg);
+    }
+    .agent-terms-link {
+      padding: 6px 0;
+      color: var(--brand-mid);
+      background: none;
+      border: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+    .agent-terms-link:hover {
+      color: var(--brand);
+    }
+    .agent-receive {
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+    .agent-receive h3 {
+      margin-bottom: 12px;
+      font-size: 1.7rem;
+    }
+
+    .agent-form {
+      padding-top: 10px;
+      scroll-margin-top: 126px;
+    }
+    .agent-tabs {
+      display: flex;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .agent-tabs button {
+      flex: 0 1 auto;
+      min-height: 52px;
+      margin-bottom: -1px;
+      padding: 12px clamp(14px, 3vw, 34px);
+      color: var(--muted);
+      background: none;
+      border: 0;
+      border-bottom: 4px solid transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .agent-tabs button:hover {
+      color: var(--ink);
+    }
+    .agent-tabs button[aria-selected='true'] {
+      color: var(--ink);
+      border-bottom-color: var(--brand-mid);
+    }
+    .agent-panel {
       display: grid;
       gap: 18px;
     }
-    .referral-form h2 {
+    .agent-panel h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+    }
+    .agent-panel [data-mode] > p {
       margin: 0;
     }
-    .referral-form fieldset {
+    .agent-panel fieldset {
       display: grid;
       gap: 14px;
+      min-width: 0;
       margin: 0;
       padding: 0;
       border: 0;
     }
-    .referral-form legend {
-      margin-bottom: 12px;
-      padding: 0;
-      font-weight: 800;
-      font-size: 1.02rem;
-    }
-    .referral-property-details {
-      display: grid;
-      gap: 14px;
-    }
-    .referral-property-details[hidden] {
+    /* The display:grid above would otherwise beat [hidden]. */
+    .agent-panel [hidden] {
       display: none;
     }
-    .referral-mode {
-      padding: 14px 16px;
-      background: var(--brand-tint);
-      border-radius: var(--radius);
+    .agent-panel legend {
+      margin-bottom: 10px;
+      padding: 0;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.08rem;
     }
-    .referral-check {
+    .agent-panel label {
+      font-weight: 600;
+    }
+    .agent-check {
       align-items: flex-start;
     }
-    /* .checkbox-label's display:flex would otherwise beat [hidden]. */
-    .referral-check[hidden] {
-      display: none;
+    .agent-check input[type='checkbox'] {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
     }
-    .referral-check input[type='checkbox'] {
-      margin-top: 3px;
+    .agent-check input[aria-invalid='true'] {
+      outline: 2px solid var(--brand-mid);
+      outline-offset: 2px;
     }
     .field-note {
       margin: -6px 0 0;
+    }
+    .agent-submit {
+      width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .hero-content {
+        padding: 112px 0 48px;
+      }
+      .hero h1 {
+        max-width: 340px;
+        font-size: clamp(1.9rem, 8.6vw, 2.4rem);
+      }
+      .hero .cta-row {
+        gap: 12px;
+      }
+      .agent-form {
+        padding-inline: 18px;
+      }
+      .agent-tabs button {
+        flex: 1 1 50%;
+        padding-inline: 6px;
+      }
     }
   </style>
 
@@ -291,54 +427,151 @@ const pageDescription =
     (function () {
       const form = document.querySelector<HTMLFormElement>('[data-referral-form]');
       if (!form) return;
+      type Mode = 'analysis' | 'referral';
+      const panel = form.querySelector<HTMLElement>('[data-panel]')!;
+      const tabs = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-tab]'));
       const analysisOnly = form.querySelector<HTMLInputElement>('[data-analysis-only]')!;
-      const propertyDetails = form.querySelector<HTMLElement>('[data-property-details]')!;
-      const ownerOptional = form.querySelector<HTMLElement>('[data-owner-optional]')!;
-      const ownerContactNote = form.querySelector<HTMLElement>('[data-owner-contact-note]')!;
-      const ownerPermission = form.querySelector<HTMLElement>('[data-owner-permission]')!;
-      const ownerPermissionInput = ownerPermission.querySelector<HTMLInputElement>('input')!;
       const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
       const error = form.querySelector<HTMLElement>('[data-form-error]')!;
+      const labels: Record<Mode, string> = { analysis: 'Email My Rental Analysis', referral: 'Send Referral' };
+      let mode: Mode = 'analysis';
+      let busy = false;
 
-      // Carry the outreach campaign's UTM tags into the submission.
+      // Carry the campaign's UTM tags into the submission. Kept for the
+      // visit, so an agent's second property is credited to the same
+      // campaign as the first.
       const params = new URLSearchParams(window.location.search);
+      const tagged = Boolean(params.get('utm_source') || params.get('utm_campaign'));
       form.querySelectorAll<HTMLInputElement>('[data-utm]').forEach((input) => {
-        input.value = params.get(input.dataset.utm!) ?? '';
+        const name = input.dataset.utm!;
+        let value = params.get(name) ?? '';
+        try {
+          if (tagged) sessionStorage.setItem(`agent_${name}`, value);
+          else value = sessionStorage.getItem(`agent_${name}`) ?? '';
+        } catch {
+          // Storage blocked: the URL's own tags still work.
+        }
+        input.value = value;
       });
 
-      function applyMode() {
-        const only = analysisOnly.checked;
-        propertyDetails.hidden = !only;
-        form!.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-analysis-required]').forEach((field) => {
-          field.required = only;
-        });
-        form!.querySelectorAll<HTMLInputElement>('[data-owner-required]').forEach((field) => {
-          field.required = !only;
-        });
-        ownerOptional.hidden = !only;
-        ownerContactNote.hidden = only;
-        ownerPermission.hidden = only;
-        ownerPermissionInput.required = !only;
-        submitButton.textContent = only ? 'Run the Analysis' : 'Send Referral';
+      function setError(message: string) {
+        error.textContent = message;
       }
-      analysisOnly.addEventListener('change', applyMode);
-      applyMode();
+
+      function selectTab(next: Mode) {
+        // A submission is running; its answer belongs to the current tab.
+        if (busy) return;
+        mode = next;
+        analysisOnly.value = String(mode === 'analysis');
+        tabs.forEach((tab) => {
+          const selected = tab.dataset.tab === mode;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected) panel.setAttribute('aria-labelledby', tab.id);
+        });
+        panel.querySelectorAll<HTMLElement>('[data-mode]').forEach((el) => {
+          const off = el.dataset.mode !== mode;
+          el.hidden = off;
+          // Disabled fields are left out of the submission.
+          if (el instanceof HTMLFieldSetElement) el.disabled = off;
+        });
+        submitButton.textContent = labels[mode];
+        clearInvalid();
+        setError('');
+      }
 
       function clearInvalid() {
         form!.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
       }
 
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab.dataset.tab as Mode));
+        tab.addEventListener('keydown', (event) => {
+          const target =
+            event.key === 'ArrowRight' ? tabs[(index + 1) % tabs.length]
+            : event.key === 'ArrowLeft' ? tabs[(index - 1 + tabs.length) % tabs.length]
+            : event.key === 'Home' ? tabs[0]
+            : event.key === 'End' ? tabs[tabs.length - 1]
+            : null;
+          if (!target || busy) return;
+          event.preventDefault();
+          selectTab(target.dataset.tab as Mode);
+          target.focus();
+        });
+      });
+
+      // The hero buttons, and the mobile bar's analysis button. The site's
+      // own script scrolls to the form.
+      document.querySelectorAll<HTMLElement>('a[href="#referral-form"]').forEach((link) => {
+        link.addEventListener('click', () => selectTab((link.dataset.selectTab as Mode) ?? 'analysis'));
+      });
+
+      // Browsers can restore old field values on a reload or Back, including
+      // the hidden one, so set the starting tab explicitly.
+      selectTab('analysis');
+      if (window.location.hash === '#refer-an-owner') {
+        selectTab('referral');
+        form.scrollIntoView();
+      }
+
+      // Turnstile finishes on its own schedule, so a fast submit (or a
+      // retry, which needs a fresh token) can beat it. Wait for the token
+      // instead of sending a form the server has to reject.
+      const w = window as any;
+      const spamCheck = form.querySelector('.cf-turnstile');
+
+      async function spamCheckReady(): Promise<boolean> {
+        if (!spamCheck) return true;
+        for (let waited = 0; waited < 10_000; waited += 200) {
+          const token = form!.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]');
+          if (token?.value) return true;
+          await new Promise((resolve) => setTimeout(resolve, 200));
+        }
+        return false;
+      }
+
+      function resetSpamCheck() {
+        w.rdTurnstileErrorCode = undefined;
+        w.turnstile?.reset();
+      }
+
+      function spamCheckMessage(): string {
+        const code = w.rdTurnstileErrorCode;
+        if (w.turnstile && !code) {
+          return 'Please complete the “Verify you are human” check above, then try again.';
+        }
+        return `The spam check couldn’t finish${code ? ` (code ${code})` : ''}. An ad blocker, VPN or browser extension can block it. Try another browser, or call us at 317.660.1626.`;
+      }
+
+      async function send() {
+        const response = await fetch('/api/agent-referrals/submit', { method: 'POST', body: new FormData(form!) });
+        return { response, data: await response.json().catch(() => ({})) };
+      }
+
       form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (busy) return;
         clearInvalid();
-        error.textContent = '';
+        setError('');
+        busy = true;
         submitButton.disabled = true;
-        const label = submitButton.textContent;
-        if (analysisOnly.checked) submitButton.textContent = 'Running the analysis…';
+        submitButton.textContent = 'Checking…';
 
         try {
-          const response = await fetch('/api/agent-referrals/submit', { method: 'POST', body: new FormData(form) });
-          const data = await response.json().catch(() => ({}));
+          if (!(await spamCheckReady())) {
+            setError(spamCheckMessage());
+            resetSpamCheck();
+            return;
+          }
+          submitButton.textContent = mode === 'analysis' ? 'Running the analysis…' : 'Sending…';
+          let { response, data } = await send();
+
+          // The token can expire unnoticed, for example after the computer
+          // sleeps. Get a new one and try once more before giving up.
+          if (data.code === 'spam_check') {
+            resetSpamCheck();
+            if (await spamCheckReady()) ({ response, data } = await send());
+          }
 
           if (response.ok && data.redirectUrl) {
             window.location.href = data.redirectUrl;
@@ -352,15 +585,16 @@ const pageDescription =
           const first = Array.from(form.elements).find(
             (el): el is HTMLInputElement => names.includes((el as HTMLInputElement).name)
           );
-          error.textContent = first ? fieldErrors[first.name] : data.error || 'Something went wrong. Please try again.';
+          setError(first ? fieldErrors[first.name] : data.error || 'Something went wrong. Please try again.');
           first?.focus();
+          resetSpamCheck();
         } catch {
-          error.textContent = 'Something went wrong. Please check your connection and try again.';
+          setError('Something went wrong. Please check your connection and try again.');
+          resetSpamCheck();
         } finally {
+          busy = false;
           submitButton.disabled = false;
-          submitButton.textContent = label;
-          // A Turnstile token verifies once; get a fresh one for a retry.
-          (window as any).turnstile?.reset();
+          submitButton.textContent = labels[mode];
         }
       });
 

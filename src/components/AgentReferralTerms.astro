@@ -1,0 +1,191 @@
+---
+// The $500 agent referral terms, in a pop-up on /agent-referrals.
+//
+// Michael decided these terms on Dec 28, 2026. Where each one comes from:
+// claude/agent-referral-terms-draft.md. Referrals are paid under the terms
+// in place when they were sent, so keep old versions (git has them) and
+// don't change a rule here without his say.
+//
+// A native <dialog>: showModal() keeps the keyboard inside it, closes it on
+// Escape, and returns focus to the link that opened it. The page stays put
+// underneath, so nothing typed in the form is lost.
+---
+
+<dialog class="terms-dialog" aria-labelledby="terms-title" data-terms-dialog>
+  <div class="terms-head">
+    <h2 id="terms-title">Agent Referral Terms</h2>
+    <button class="terms-close" type="button" aria-label="Close referral terms" data-terms-close>
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="terms-body" tabindex="0" role="region" aria-labelledby="terms-title">
+    <h3>What we pay</h3>
+    <p>Red Door Property Management pays $500 for each home that qualifies.</p>
+
+    <h3>Who is eligible</h3>
+    <p>
+      Real estate professionals licensed in any state who refer a rental owner to us. Homes you own yourself qualify
+      too. Red Door&rsquo;s own agents aren&rsquo;t eligible.
+    </p>
+
+    <h3>What qualifies</h3>
+    <p>A referral qualifies when all three of these happen:</p>
+    <ol>
+      <li>
+        You send us your client&rsquo;s details with the Refer an Owner form on this page, and they&rsquo;ve agreed to
+        hear from us. Referrals by phone or email don&rsquo;t count.
+      </li>
+      <li>Your client signs an agreement with Red Door for property management or leasing only.</li>
+      <li>The tenant moves in, and we receive the first rent payment.</li>
+    </ol>
+    <p>
+      <strong>A rental analysis request alone doesn&rsquo;t qualify.</strong> You can run one without referring anyone,
+      and refer your client later if they decide to rent.
+    </p>
+
+    <h3>Existing and duplicate leads</h3>
+    <p>
+      A referral doesn&rsquo;t count if the owner is already a Red Door client or was already talking with us. If two
+      agents refer the same owner, we pay for the referral we received first.
+    </p>
+
+    <h3>When we pay</h3>
+    <p>We pay within 14 days after the tenant has moved in and we&rsquo;ve received the first rent payment.</p>
+
+    <h3>Who receives the payment</h3>
+    <p>
+      We pay your brokerage, not you directly. We need a W-9 from the brokerage before we can pay.
+    </p>
+
+    <h3>What doesn&rsquo;t qualify</h3>
+    <ul>
+      <li>A rental analysis request without a referral</li>
+      <li>An owner who is already a Red Door client or was already talking with us</li>
+      <li>An owner who doesn&rsquo;t sign an agreement with us</li>
+      <li>A home where the tenant never moves in or the first rent is never paid</li>
+      <li>A home where we already pay you a commission</li>
+    </ul>
+
+    <h3>Your client stays your client</h3>
+    <p>When your client is ready to sell or buy, we send them back to you. Red Door&rsquo;s sales agents honor this too.</p>
+
+    <h3>Changes to the program</h3>
+    <p>
+      Red Door can change or end this program at any time without notice. Referrals you sent before a
+      change are still paid under the terms in place when you sent them.
+    </p>
+
+    <h3>Questions</h3>
+    <p>Call us at <a href="tel:3176601626">317.660.1626</a>.</p>
+  </div>
+</dialog>
+
+<style>
+  .terms-dialog {
+    width: min(680px, calc(100vw - 24px));
+    max-height: min(86vh, 860px);
+    max-height: min(86dvh, 860px);
+    padding: 0;
+    overflow: hidden;
+    color: var(--charcoal);
+    background: var(--white);
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-strong);
+  }
+  .terms-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .terms-dialog::backdrop {
+    background: rgba(10, 10, 10, .7);
+  }
+  .terms-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 16px 16px clamp(18px, 4vw, 32px);
+    border-bottom: 1px solid var(--line);
+  }
+  .terms-head h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+  }
+  .terms-close {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+    background: var(--soft);
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .terms-close:hover {
+    background: var(--line);
+  }
+  .terms-close:focus-visible {
+    outline: 3px solid var(--brand-mid);
+    outline-offset: 2px;
+  }
+  .terms-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px clamp(18px, 4vw, 32px) 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .terms-body:focus-visible {
+    outline: 2px solid var(--brand-mid);
+    outline-offset: -3px;
+  }
+  .terms-body h3 {
+    margin: 22px 0 6px;
+    font-size: 1.12rem;
+  }
+  .terms-body h3:first-child {
+    margin-top: 0;
+  }
+  .terms-body p {
+    margin: 0 0 8px;
+  }
+  .terms-body ol,
+  .terms-body ul {
+    margin: 0 0 10px;
+    padding-left: 22px;
+  }
+  .terms-body li {
+    margin-bottom: 6px;
+  }
+  .terms-body a {
+    color: var(--brand);
+    font-weight: 700;
+  }
+  :global(html:has(.terms-dialog[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  (function () {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-terms-dialog]');
+    if (!dialog) return;
+    document.querySelectorAll('[data-terms-open]').forEach((opener) => {
+      opener.addEventListener('click', () => {
+        dialog.showModal();
+        dialog.querySelector('.terms-body')!.scrollTop = 0;
+      });
+    });
+    dialog.querySelector('[data-terms-close]')!.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>

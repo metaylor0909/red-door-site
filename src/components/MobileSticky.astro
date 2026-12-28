@@ -1,7 +1,11 @@
 ---
 // Extracted from index.html's mobile sticky CTA bar.
+//
+// /agent-referrals points the analysis button at its own form: the default
+// one is for owners, and would file an agent's request as an owner lead.
+const { analysisHref = '/rental-analysis' } = Astro.props;
 ---
 <div class="mobile-sticky" data-mobile-sticky aria-hidden="true">
     <a class="btn btn-secondary" href="tel:3176601626">Call Now</a>
-    <a class="btn btn-primary" href="/rental-analysis">Free Rent Analysis</a>
+    <a class="btn btn-primary" href={analysisHref}>Free Rent Analysis</a>
   </div>
