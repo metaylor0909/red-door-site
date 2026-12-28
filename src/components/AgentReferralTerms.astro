@@ -1,12 +1,10 @@
 ---
 // The $500 agent referral terms, in a pop-up on /agent-referrals.
 //
-// DRAFT (Dec 28, 2026): not approved for publishing. Every <mark> is a
-// decision Michael still has to make. When he has, replace each one with
-// the answer, delete the draft note, and delete the `mark` and
-// .terms-draft styles. What isn't marked comes from the offer Chris's
-// realtor emails made in July 2026 (which Michael approved), his Dec 28 decisions, or the
-// page itself; sources: claude/agent-referral-terms-draft.md.
+// Michael decided these terms on Dec 28, 2026. Where each one comes from:
+// claude/agent-referral-terms-draft.md. Referrals are paid under the terms
+// in place when they were sent, so keep old versions (git has them) and
+// don't change a rule here without his say.
 //
 // A native <dialog>: showModal() keeps the keyboard inside it, closes it on
 // Escape, and returns focus to the link that opened it. The page stays put
@@ -21,8 +19,6 @@
     </button>
   </div>
   <div class="terms-body" tabindex="0" role="region" aria-labelledby="terms-title">
-    <p class="terms-draft">Draft for Michael&rsquo;s approval. The highlighted item isn&rsquo;t confirmed yet.</p>
-
     <h3>What we pay</h3>
     <p>Red Door Property Management pays $500 for each home that qualifies.</p>
 
@@ -71,10 +67,7 @@
     </ul>
 
     <h3>Your client stays your client</h3>
-    <p>
-      When your client is ready to sell or buy, we send them back to you.{' '}
-      <mark>To confirm: Red Door&rsquo;s sales agents will honor this too.</mark>
-    </p>
+    <p>When your client is ready to sell or buy, we send them back to you. Red Door&rsquo;s sales agents honor this too.</p>
 
     <h3>Changes to the program</h3>
     <p>
@@ -156,6 +149,9 @@
     margin: 22px 0 6px;
     font-size: 1.12rem;
   }
+  .terms-body h3:first-child {
+    margin-top: 0;
+  }
   .terms-body p {
     margin: 0 0 8px;
   }
@@ -170,19 +166,6 @@
   .terms-body a {
     color: var(--brand);
     font-weight: 700;
-  }
-  .terms-draft {
-    padding: 10px 14px;
-    background: var(--brand-tint);
-    border-radius: 6px;
-    font-weight: 700;
-  }
-  .terms-body mark {
-    padding: 1px 4px;
-    color: var(--ink);
-    background: #ffe9a8;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
   }
   :global(html:has(.terms-dialog[open])) {
     overflow: hidden;

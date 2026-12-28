@@ -1,9 +1,8 @@
-# $500 agent referral terms: draft for Michael's approval
+# $500 agent referral terms
 
 Drafted December 28, 2026, at Chris's request, for the "View referral terms"
-pop-up on `/agent-referrals`. **Not approved, and not to be published until
-the open items below are settled.** The pop-up's text lives in
-`src/components/AgentReferralTerms.astro`, with open items highlighted.
+pop-up on `/agent-referrals`. Michael settled every term on December 28, 2026. The pop-up's text
+lives in `src/components/AgentReferralTerms.astro`.
 
 ## Decided
 
@@ -24,22 +23,15 @@ the open items below are settled.** The pop-up's text lives in
 | W-9 from the brokerage before payment | Michael, December 28, 2026 |
 | The client has agreed to hear from Red Door | The form's existing permission requirement |
 | An estimate request alone doesn't qualify | Chris's December 28 instructions |
-| Clients go back to their agent when ready to sell or buy | Chris's December 28 instructions |
+| Clients go back to their agent when ready to sell or buy; Red Door's sales agents honor it too | Chris's instructions, confirmed by Michael December 28, 2026 |
 
 The original offer was Chris's July 14, 2026 agent email, which Michael
 approved July 15. It covered management agreements only; leasing-only is new.
 
 ## Still open
 
-1. **Sending clients back:** will Red Door's sales agents also honor it? The
-   promise is on the page itself as well as in the terms.
-2. **Attorney or managing broker review** of the finished terms, including
-   paying brokerages in other states.
+- **Attorney or managing broker review** of the finished terms, including
+  paying brokerages in other states.
 
 An older, undated program in Drive paid $250 for homes renting under $1,000.
 The draft treats that as retired: $500 flat.
-
-## To finish
-
-Settle the highlighted item, then remove the draft banner
-and highlight styles from `AgentReferralTerms.astro`.
