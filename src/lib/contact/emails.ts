@@ -15,6 +15,8 @@
 // email, not a separately-formatted one. Trust LeadSimple's own
 // instructions for this address over the other integration's format
 // requirements, since they're different features.
+import { describeCampaign, type Campaign } from '../campaign';
+
 const SENDER = '"Red Door Property Management" <reports@mail.rdpmindy.com>';
 const STAFF_RECIPIENT = 'cknight@rdpmindy.com';
 const LEADSIMPLE_CONTACT_FORM_CC = 'new-leadfc2ef89f93@newlead.leadsimple.com';
@@ -57,6 +59,8 @@ export interface ContactNotificationParams {
   referralSource: string;
   comment: string;
   smsConsent: boolean;
+  /** The ad or campaign the visitor came from, if the visit was tagged. */
+  campaign: Campaign | null;
 }
 
 function escapeHtml(value: string): string {
@@ -102,7 +106,8 @@ export function buildContactNotificationEmail(
                   <tr><td style="padding:6px 0;color:#717073;width:140px;">Email</td><td style="padding:6px 0;"><a href="mailto:${params.email}" style="color:#8b0e04;">${params.email}</a></td></tr>
                   <tr><td style="padding:6px 0;color:#717073;">Phone</td><td style="padding:6px 0;">${params.phone || '&mdash;'}</td></tr>
                   <tr><td style="padding:6px 0;color:#717073;">Inquiry Type</td><td style="padding:6px 0;">${params.inquiryType}</td></tr>
-                  <tr><td style="padding:6px 0;color:#717073;">Heard About Us Via</td><td style="padding:6px 0;">${params.referralSource}</td></tr>
+                  <tr><td style="padding:6px 0;color:#717073;">Heard About Us Via</td><td style="padding:6px 0;">${params.referralSource}</td></tr>${raw.campaign ? `
+                  <tr><td style="padding:6px 0;color:#717073;">Came From</td><td style="padding:6px 0;">${escapeHtml(describeCampaign(raw.campaign))}</td></tr>` : ''}
                   <tr><td style="padding:6px 0;color:#717073;">SMS Consent</td><td style="padding:6px 0;">${params.smsConsent ? 'Yes' : 'No'}</td></tr>
                 </table>
               </td>
