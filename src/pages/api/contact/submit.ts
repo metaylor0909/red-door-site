@@ -10,6 +10,7 @@
 // not fail the request — the lead is never silently lost either way.
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { readCampaign } from '../../../lib/campaign';
 import { verifyTurnstileToken } from '../../../lib/rental-analysis/turnstile';
 import { sendEmail } from '../../../lib/rental-analysis/resend-client';
 import { buildContactAutoReplyEmail, buildContactNotificationEmail, routeForInquiry } from '../../../lib/contact/emails';
@@ -107,7 +108,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (typeof resendKey === 'string' && resendKey.length > 0) {
     try {
       await sendEmail(
-        buildContactNotificationEmail({ name, email, phone, inquiryType, referralSource, comment, smsConsent }),
+        buildContactNotificationEmail({ name, email, phone, inquiryType, referralSource, comment, smsConsent, campaign: readCampaign(raw) }),
         resendKey
       );
     } catch (err) {

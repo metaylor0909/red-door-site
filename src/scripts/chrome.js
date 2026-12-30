@@ -3,6 +3,31 @@
 // toggles, and scroll-reveal observer only — the homepage-only pieces like
 // the reviews carousel are not needed on the blog and were left out).
 (function () {
+  // Remember the ad or campaign that brought this visitor (UTM tags) for the
+  // rest of the visit, and send it with the lead forms. See
+  // src/lib/campaign.ts.
+  var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  var params = new URLSearchParams(window.location.search);
+  var tags = {};
+  UTM_KEYS.forEach(function (key) { tags[key] = params.get(key) || ""; });
+  try {
+    if (tags.utm_source) sessionStorage.setItem("campaign_tags", JSON.stringify(tags));
+    else tags = JSON.parse(sessionStorage.getItem("campaign_tags")) || tags;
+  } catch (err) {
+    // Storage blocked: the URL's own tags still work.
+  }
+  if (tags.utm_source) {
+    document.querySelectorAll("[data-campaign-form]").forEach(function (form) {
+      UTM_KEYS.forEach(function (key) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = tags[key] || "";
+        form.appendChild(input);
+      });
+    });
+  }
+
   var header = document.querySelector("[data-header]");
   var menuToggle = document.querySelector("[data-menu-toggle]");
   var navMenu = document.querySelector("[data-nav-menu]");

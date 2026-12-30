@@ -1,3 +1,5 @@
+import { describeCampaign, isChatGptAd, type Campaign } from '../campaign';
+
 // Decision #8 step 12's two emails. Sender identity, the LeadSimple
 // inbound address, the Calendly link, and Red Door's real business
 // address are all FINAL/confirmed values written directly into
@@ -11,6 +13,10 @@
 const SENDER = '"Chris Knight, Red Door Property Management" <reports@mail.rdpmindy.com>';
 const REPLY_TO = 'cknight@rdpmindy.com';
 const LEADSIMPLE_INBOUND_ADDRESS = 'new-deal937b93ae52@newlead.leadsimple.com';
+/** The inbound address of LeadSimple's "ChatGPT Ads" source. LeadSimple sets
+ * the lead source from the receiving address alone, so paid ChatGPT leads go
+ * here instead of the usual address. Comments name the specific ad. */
+export const LEADSIMPLE_CHATGPT_ADS_ADDRESS = 'new-deal8d1abf355f@newlead.leadsimple.com';
 const CALENDLY_URL = 'https://calendly.com/cknight-19/phone-call';
 const RED_DOOR_ADDRESS = '3815 River Crossing Parkway, Suite 100, Indianapolis, Indiana 46240';
 
@@ -135,6 +141,8 @@ export interface LeadSimpleEmailParams {
   rangeHigh: number | null;
   confidencePercent: number;
   reportUrl: string;
+  /** The ad or campaign the owner came from, if the visit was tagged. */
+  campaign: Campaign | null;
 }
 
 export function buildLeadSimpleEmail(params: LeadSimpleEmailParams): { from: string; to: string; subject: string; text: string } {
@@ -146,6 +154,7 @@ export function buildLeadSimpleEmail(params: LeadSimpleEmailParams): { from: str
     params.estimatedRent != null
       ? `Estimated rent: $${params.estimatedRent}/mo (range $${params.rangeLow}-$${params.rangeHigh}). Confidence: ${params.confidencePercent}%.`
       : 'Estimated rent: NONE - no comparable properties found, owner was told we would follow up personally with a rent range.';
+  const campaignLine = params.campaign ? ` Came from: ${describeCampaign(params.campaign)}.` : '';
   const text = `Name: ${params.ownerName}
 Email: ${params.ownerEmail}
 Phone Number: ${params.ownerPhone}
@@ -153,11 +162,11 @@ Address: ${params.propertyAddress}
 City: ${params.propertyCity}
 State: ${params.propertyState}
 Zip Code: ${params.propertyZip}
-Comments: Rental analysis request for ${params.propertyAddress}. ${estimateLine} Property status: ${params.propertyStatus}. Timeline: ${params.desiredTimeline}. Preferred contact: ${params.preferredContactMethod}.${currentRentLine} Full report: ${params.reportUrl}`;
+Comments: Rental analysis request for ${params.propertyAddress}. ${estimateLine} Property status: ${params.propertyStatus}. Timeline: ${params.desiredTimeline}. Preferred contact: ${params.preferredContactMethod}.${currentRentLine}${campaignLine} Full report: ${params.reportUrl}`;
 
   return {
     from: SENDER,
-    to: LEADSIMPLE_INBOUND_ADDRESS,
+    to: isChatGptAd(params.campaign) ? LEADSIMPLE_CHATGPT_ADS_ADDRESS : LEADSIMPLE_INBOUND_ADDRESS,
     subject: 'New Lead',
     text,
   };

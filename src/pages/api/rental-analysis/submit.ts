@@ -22,6 +22,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { CONTACT_CONSENT_TEXT, validateIntake } from '../../../lib/rental-analysis/validation';
+import { readCampaign } from '../../../lib/campaign';
 import { verifyTurnstileToken } from '../../../lib/rental-analysis/turnstile';
 import { computeRentalAnalysis, snapshotJson } from '../../../lib/rental-analysis/compute';
 import { sendEmail } from '../../../lib/rental-analysis/resend-client';
@@ -215,6 +216,7 @@ export const POST: APIRoute = async ({ request }) => {
           rangeHigh: result.rangeHigh,
           confidencePercent: result.confidence.displayPercent,
           reportUrl: absoluteReportUrl,
+          campaign: readCampaign(raw),
         }),
         resendKey
       );
