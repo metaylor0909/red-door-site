@@ -57,16 +57,9 @@ The site reads the link's tags, keeps them while the visitor browses in that
 tab, and sends them with the rental analysis form. Comments then say:
 `Came from: ChatGPT ad, campaign owner-leads, ad nine-percent.`
 
-LeadSimple sets a lead's Source from the address the lead is emailed to, so
-the Source only reads "ChatGPT Ads" once that source exists:
-
-1. LeadSimple > Settings > Sources > Add Source, named `ChatGPT Ads`.
-2. Next > Configure Auto-Import, and copy the inbound address.
-3. Put it in `LEADSIMPLE_CHATGPT_ADS_ADDRESS` in
-   `src/lib/rental-analysis/emails.ts`.
-
-Until then the leads keep the source "Red Door Rental Analysis Tool", with
-the ad named in Comments.
+Those leads are emailed to the "ChatGPT Ads" source's own address
+(`LEADSIMPLE_CHATGPT_ADS_ADDRESS` in `src/lib/rental-analysis/emails.ts`),
+which is what sets their Source in LeadSimple.
 
 Not tracked to an ad: phone calls, Calendly bookings, and people who come
 back later in a new tab. Contact form messages name the ad in the

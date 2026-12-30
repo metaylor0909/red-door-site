@@ -12,13 +12,15 @@ beforeEach(() => void (t = setup()));
 
 const leadEmail = () => contacts(t.net).map((c) => JSON.parse(c.body)).find((m) => m.subject === 'New Lead');
 
-test('a ChatGPT ad lead names the ad in LeadSimple', async () => {
+test('a ChatGPT ad lead goes to its own LeadSimple source and names the ad', async () => {
   expect((await call(POST, publicFormRequest(AD))).status).toBe(201);
+  expect(leadEmail().to).toBe('new-deal8d1abf355f@newlead.leadsimple.com');
   expect(leadEmail().text).toContain('Came from: ChatGPT ad, campaign owner-rental-analysis, ad rent-estimate. Full report:');
 });
 
 test('an untagged lead is unchanged', async () => {
   await call(POST, publicFormRequest());
+  expect(leadEmail().to).toBe('new-deal937b93ae52@newlead.leadsimple.com');
   expect(leadEmail().text).not.toContain('Came from');
 });
 

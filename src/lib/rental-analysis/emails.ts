@@ -14,11 +14,9 @@ const SENDER = '"Chris Knight, Red Door Property Management" <reports@mail.rdpmi
 const REPLY_TO = 'cknight@rdpmindy.com';
 const LEADSIMPLE_INBOUND_ADDRESS = 'new-deal937b93ae52@newlead.leadsimple.com';
 /** The inbound address of LeadSimple's "ChatGPT Ads" source. LeadSimple sets
- * the lead source from the receiving address alone, so ad leads only show
- * that source once this is filled in (LeadSimple: Settings > Sources > Add
- * Source > Configure Auto-Import). While it's null they go to the usual
- * address, and the ad is still named in Comments. */
-export const LEADSIMPLE_CHATGPT_ADS_ADDRESS: string | null = null;
+ * the lead source from the receiving address alone, so paid ChatGPT leads go
+ * here instead of the usual address. Comments name the specific ad. */
+export const LEADSIMPLE_CHATGPT_ADS_ADDRESS = 'new-deal8d1abf355f@newlead.leadsimple.com';
 const CALENDLY_URL = 'https://calendly.com/cknight-19/phone-call';
 const RED_DOOR_ADDRESS = '3815 River Crossing Parkway, Suite 100, Indianapolis, Indiana 46240';
 
@@ -168,7 +166,7 @@ Comments: Rental analysis request for ${params.propertyAddress}. ${estimateLine}
 
   return {
     from: SENDER,
-    to: (isChatGptAd(params.campaign) && LEADSIMPLE_CHATGPT_ADS_ADDRESS) || LEADSIMPLE_INBOUND_ADDRESS,
+    to: isChatGptAd(params.campaign) ? LEADSIMPLE_CHATGPT_ADS_ADDRESS : LEADSIMPLE_INBOUND_ADDRESS,
     subject: 'New Lead',
     text,
   };
